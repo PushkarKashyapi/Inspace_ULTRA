@@ -1,33 +1,14 @@
 import "./App.css";
-import { useState } from "react";
 import EstCard from "./estcar";
-import ConsultationCarder from "./estercard";
 import Navbar from "./navbar";
 import Feet from "./feet"
 function Estimate() {
 
-  const [showForm, setShowForm] = useState(true);
 
   return (
     <>
 
-      {showForm && (
-
-        <div className="estimate-modal">
-
-          <div className="estimate-modal-card">
-
-            <ConsultationCarder
-              onSuccess={() => setShowForm(false)}
-            />
-
-          </div>
-
-        </div>
-
-      )}
-
-      <div className={showForm ? "estimate-blur" : ""}>
+      <div>
 
         <Navbar/>
 
