@@ -17,8 +17,8 @@
   const BHK = CAT.bhk, STD_AREA = CAT.stdArea, TK = ['b', 's', 'p'], TIERS = CAT.tiers, MATERIALS = CAT.materials;
   const BOARDS = CAT.boards, ITEMS = CAT.items, ROOMS = CAT.rooms, ALT = CAT.alt;
   const SET = { gst: CAT.gst, fee: CAT.fee };
-  const STEPS = [['Your home', 'Home'], ['What you need', 'Needs'], ['Package and look', 'Style'], ['Your estimate', 'Estimate']];
-  const NEXT = { 1: 'Next: what you need', 2: 'Next: choose a look', 3: 'See my estimate', 4: 'Save as PDF' };
+  const STEPS = [['Your home', 'Home'], ['Package room by room', 'Package'], ['Mood board', 'Look'], ['Your estimate', 'Estimate']];
+  const NEXT = { 1: 'Next: choose packages', 2: 'Next: pick a mood board', 3: 'See my estimate', 4: 'Save as PDF' };
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF' };
   const LAST = 4;
   const CALL_TIMES = ['Any time', 'Morning, 10 am to 1 pm', 'Afternoon, 1 to 5 pm', 'Evening, 5 to 8 pm'];
@@ -50,24 +50,33 @@
     let s = swatch(v.c);
     if (s && CAT.slots[slot].list === 'stone' && s.list !== list) s = null;
     if (!s) s = SW[list + ':' + CAT.swatches[list][0].id];
-    return { hex: s.hex, name: s.name, code: s.code, finishName: f ? CAT.finishNames[f].name : '' };
+    return { hex: s.hex, name: s.name, code: s.code, list: s.list, tex: s.tex || '', wood: !!(f && CAT.finishNames[f].wood), finishName: f ? CAT.finishNames[f].name : '' };
   }
   const vizRoomsFor = c => Object.keys(CAT.vizRooms).filter(k => !(CAT.vizRooms[k].min && c.bhk < CAT.vizRooms[k].min));
+
+  /* ---------------- package for each room ---------------- */
+  const roomsFor = c => ROOMS.filter(R => !(R.min && c.bhk < R.min));
+  const tierOf = (c, key) => (c.roomTier && TK.indexOf(c.roomTier[key]) >= 0) ? c.roomTier[key] : c.tier;
+  const tiersUsed = c => TK.filter(t => roomsFor(c).some(R => tierOf(c, R.key) === t));
+  const uniformTier = c => { const u = tiersUsed(c); return u.length === 1 ? u[0] : null; };
+  const maxTier = c => { const u = tiersUsed(c); return u[u.length - 1] || c.tier; };
+  const pkgLabel = c => { const u = uniformTier(c); return u ? TIERS[u].name : 'Mixed: ' + tiersUsed(c).map(t => TIERS[t].name).join(' and '); };
+  const vizTier = (c, room) => tierOf(c, CAT.vizRooms[room].tierOf || room);
   const slotLabel = (room, slot) => { const R = CAT.vizRooms[room]; return (R && R.labels && R.labels[slot]) || CAT.slots[slot].label; };
 
   /* ---------------- calculator ---------------- */
+  /* calc(c) prices each room in its own package; calc(c, t) prices every room in package t */
   function calc(c, t) {
-    const ti = TK.indexOf(t), b = c.bhk;
+    const b = c.bhk;
     const area = c.area >= 150 ? c.area : STD_AREA[b];
     const f = Math.min(1.6, Math.max(0.7, area / STD_AREA[b]));
     const rooms = [];
     let subtotal = 0;
-    for (const R of ROOMS) {
-      if (R.min && b < R.min) continue;
-      if (R.req && !c.req[R.req]) continue;
+    for (const R of roomsFor(c)) {
+      const rt = t || tierOf(c, R.key), ti = TK.indexOf(rt);
       const lines = [];
-      for (const [id, q, req, scale] of R.lines) {
-        if (req && !c.req[req]) continue;
+      for (const [id, q, extra, scale] of R.lines) {
+        if (extra && !c.extras[extra]) continue;
         let qty = q === 'area' ? Math.round(area * 3) : q[b];
         if (!qty) continue;
         if (scale) qty = Math.round(qty * f);
@@ -76,15 +85,15 @@
       }
       if (!lines.length) continue;
       const sub = lines.reduce((s, l) => s + l.amt, 0);
-      rooms.push({ key: R.key, name: R.name, lines, sub });
+      rooms.push({ key: R.key, name: R.name, tier: rt, lines, sub });
       subtotal += sub;
     }
     const fee = Math.round(subtotal * SET.fee / 100), gst = Math.round((subtotal + fee) * SET.gst / 100);
     return { rooms, subtotal, fee, gst, total: subtotal + fee + gst, area };
   }
   function deltaFor(c, key) {
-    const on = Object.assign({}, c, { req: Object.assign({}, c.req, { [key]: true }) }), off = Object.assign({}, c, { req: Object.assign({}, c.req, { [key]: false }) });
-    return calc(on, c.tier).total - calc(off, c.tier).total;
+    const on = Object.assign({}, c, { extras: Object.assign({}, c.extras, { [key]: true }) }), off = Object.assign({}, c, { extras: Object.assign({}, c.extras, { [key]: false }) });
+    return calc(on).subtotal - calc(off).subtotal;
   }
 
   /* ---------------- formatting ---------------- */
@@ -102,12 +111,15 @@
   const boardsOf = t => Object.keys(BOARDS).filter(k => BOARDS[k].tier === t);
 
   /* ---------------- the customer's choices (kept on this device) ---------------- */
-  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'req', 'priorities', 'tier', 'board'];
+  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board'];
+  const DEFAULT_BOARD = BOARDS.n1 ? 'n1' : Object.keys(BOARDS)[0];
   function normalize(d) {
-    const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', locality: 'Kokar', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], req: {}, priorities: [], tier: 's', board: 's1' }, d || {});
-    c.req = Object.assign({}, CAT.defaultReq, c.req || {});
-    if (!BOARDS[c.board]) c.board = 's1';
-    if (TK.indexOf(c.tier) < 0) c.tier = BOARDS[c.board].tier;
+    const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', locality: 'Kokar', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], extras: {}, roomTier: {}, priorities: [], tier: 's', board: DEFAULT_BOARD }, d || {});
+    c.extras = Object.assign({}, CAT.defaultExtras, c.extras || {});
+    if (!BOARDS[c.board]) c.board = DEFAULT_BOARD;
+    if (TK.indexOf(c.tier) < 0) c.tier = 's';
+    const rt = c.roomTier || {}; c.roomTier = {};
+    ROOMS.forEach(R => { c.roomTier[R.key] = TK.indexOf(rt[R.key]) >= 0 ? rt[R.key] : c.tier; });
     c.bhk = Math.max(0, Math.min(3, Number(c.bhk) || 0));
     c.area = Number(c.area) || STD_AREA[c.bhk];
     c.family = Array.isArray(c.family) ? c.family.slice() : [];
@@ -118,14 +130,14 @@
     return c;
   }
   function newQuoteNo() { const d = new Date(); return 'IC-E-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-  const LS_KEY = 'inspacecraft-studio-v4';
+  const LS_KEY = 'inspacecraft-studio-v5';
   let C = normalize({});
   const cur = () => C;
   const state = { view: 'studio', step: 1, mtier: 's', quoteNo: newQuoteNo(), sending: false, status: '', result: null, lastSentKey: '', confirmReset: false, restored: false, board: null, roomKey: 'living', req: { name: '', mobile: '', city: 'Ranchi', room: CAT.requestRooms[0], tier: 's', board: '', prompt: '' }, reqSending: false, reqResult: null };
   function loadLocal() {
     try {
       const d = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (!d || d.v !== 4 || !d.c) return;
+      if (!d || d.v !== 5 || !d.c) return;
       C = normalize(d.c);
       state.step = Math.max(1, Math.min(LAST, Number(d.step) || 1));
       if (d.quoteNo) state.quoteNo = String(d.quoteNo);
@@ -137,7 +149,7 @@
   function persist() {
     clearTimeout(lsTimer);
     lsTimer = setTimeout(() => {
-      try { const c = {}; SAVE_FIELDS.forEach(k => { c[k] = C[k]; }); localStorage.setItem(LS_KEY, JSON.stringify({ v: 4, c, step: state.step, quoteNo: state.quoteNo, lastSentKey: state.lastSentKey })); } catch (e) { /* nothing to keep */ }
+      try { const c = {}; SAVE_FIELDS.forEach(k => { c[k] = C[k]; }); localStorage.setItem(LS_KEY, JSON.stringify({ v: 5, c, step: state.step, quoteNo: state.quoteNo, lastSentKey: state.lastSentKey })); } catch (e) { /* nothing to keep */ }
     }, 400);
   }
   function startOver() {
@@ -175,53 +187,79 @@
       '<div class="field"><span class="lbl">Who lives here</span><div class="seg">' + CAT.family.map(x => chip('family', x, c.family.indexOf(x) >= 0)).join('') + '</div></div>' +
       '</form>' + navRow(1) + '</div>';
   }
-  function stepNeeds(c) {
-    const b = c.bhk, T = TIERS[c.tier];
-    const rooms = ROOMS.filter(R => R.key !== 'whole' && !(R.min && b < R.min) && !(R.req && !c.req[R.req])).map(R => R.name);
-    const studyWhere = b >= 2 ? 'Kids bedroom' : b === 1 ? 'Bedroom 2' : 'Master bedroom';
-    const tiles = CAT.reqs.map(r => '<button type="button" class="tile" data-act="req" data-v="' + r.key + '" aria-pressed="' + !!c.req[r.key] + '">' +
-      '<span class="art"><img src="' + IMG(r.img) + '" alt=""></span>' +
-      '<span class="meta"><span class="nm">' + r.name + '</span><span class="wh">' + (r.key === 'study' ? studyWhere : r.where) + '</span><span class="delta">+' + fmtINR(deltaFor(c, r.key)) + '</span></span>' +
+  function stepPackage(c) {
+    const b = c.bhk, u = uniformTier(c), q = calc(c);
+    const rows = roomsFor(c).map(R => {
+      const t = tierOf(c, R.key), r = q.rooms.find(x => x.key === R.key);
+      const names = [];
+      R.lines.forEach(([id, qty, extra]) => { if (qty[b] && (!extra || c.extras[extra])) { const n = ITEMS[id].name; if (names.indexOf(n) < 0) names.push(n); } });
+      return '<div class="rp-row"><div class="rp-name"><b>' + esc(R.name) + '</b><span>' + esc(names.join(', ')) + '</span></div>' +
+        '<label class="sr" for="rt-' + R.key + '">Package for ' + esc(R.name) + '</label>' +
+        '<select id="rt-' + R.key + '" class="rp-sel t-' + t + '" data-rt="' + R.key + '">' + TK.map(x => '<option value="' + x + '"' + (x === t ? ' selected' : '') + '>' + TIERS[x].name + '</option>').join('') + '</select>' +
+        '<span class="rp-amt">' + (r ? fmtINR(r.sub) : '') + '</span></div>';
+    }).join('');
+    const tiles = CAT.extras.map(x => '<button type="button" class="tile" data-act="extra" data-v="' + x.key + '" aria-pressed="' + !!c.extras[x.key] + '">' +
+      '<span class="art"><img src="' + IMG(x.img) + '" alt=""></span>' +
+      '<span class="meta"><span class="nm">' + esc(x.name) + '</span><span class="wh">' + esc(x.where) + '</span><span class="delta">+' + fmtINR(deltaFor(c, x.key)) + '</span></span>' +
       '<span class="check" aria-hidden="true">✓</span></button>').join('');
-    const incl = CAT.included.filter(x => !(x.min && b < x.min)).map(x => '<figure><img src="' + IMG(x.img) + '" alt="' + x.name + '"></figure>').join('');
-    return '<div class="panel"><div class="p-head"><div><h2>What do you need?</h2><p class="lead">One complete-home package for your ' + BHK[b] + '. Tap an extra to add or remove it. Prices are for the ' + T.name + ' package and include GST.</p></div></div>' +
+    const incl = CAT.included.map(x => '<figure><img src="' + IMG(x.img) + '" alt=""><figcaption>' + esc(x.name) + '</figcaption></figure>').join('');
+    return '<div class="panel"><div class="p-head"><div><h2>Choose your package room by room</h2><p class="lead">Your choice can be different for every room. Prices are for your ' + BHK[b] + ' and before GST.</p></div>' +
+      '<div class="row-btns"><a class="btn ghost sm" href="#compare">Compare packages</a><a class="btn ghost sm" href="#rooms">Same room, 3 packages</a></div></div>' +
       '<div class="stack">' +
-      '<div><h3 class="gt">Rooms covered</h3><div class="rooms">' + rooms.map(n => '<span class="room">' + n + '</span>').join('') + '</div></div>' +
-      '<div><h3 class="gt">Choose extras</h3><div class="tiles">' + tiles + '</div></div>' +
+      '<div class="rp-all"><span class="lbl">Set every room to</span><div class="seg">' + TK.map(t => '<button type="button" class="opt" data-act="alltier" data-v="' + t + '" aria-pressed="' + (u === t) + '">' + TIERS[t].name + '</button>').join('') + '</div></div>' +
+      '<div class="rp">' + rows + '</div>' +
       '<div><h3 class="gt">Included in every package</h3><div class="incl">' + incl + '</div></div>' +
+      '<div><h3 class="gt">Add extras</h3><div class="tiles">' + tiles + '</div><p class="hint mt">Each extra is priced in the package you chose for that room.</p></div>' +
       '<div><h3 class="gt">What matters most to you</h3><div class="seg">' + CAT.priorities.map(p => chip('priorities', p, c.priorities.indexOf(p) >= 0)).join('') + '</div><p class="hint mt">Our designer reads these before calling you. They do not change the price.</p></div>' +
       '</div>' + navRow(2) + '</div>';
+  }
+
+  /* ---------------- mood board collage ---------------- */
+  function matCss(r) {
+    const h = r.hex;
+    if (r.wood || r.list === 'wood' || r.tex === 'planks') return 'background:repeating-linear-gradient(100deg,rgba(0,0,0,.09) 0 2px,transparent 2px 9px),linear-gradient(160deg,' + h + ',' + h + 'cc)';
+    if (r.tex === 'veined' || r.tex === 'marble' || r.tex === 'darkvein') return 'background:linear-gradient(125deg,transparent 38%,rgba(110,110,110,.35) 39%,transparent 41%),linear-gradient(35deg,transparent 62%,rgba(110,110,110,.25) 63%,transparent 64%),' + h;
+    if (r.tex === 'speckle') return 'background:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.6px) 0 0/6px 6px,radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.6px) 3px 3px/7px 7px,' + h;
+    if (r.list === 'fabric') return 'background:radial-gradient(rgba(255,255,255,.28) 1px,transparent 1.5px) 0 0/5px 5px,linear-gradient(160deg,' + h + ',' + h + 'dd)';
+    return 'background:linear-gradient(160deg,' + h + ',' + h + 'dd)';
+  }
+  function boardMats(id) {
+    const t = BOARDS[id].tier;
+    return [['living', 'sofa'], ['living', 'storage'], ['kitchen', 'counter']].map(([room, slot]) => Object.assign({ label: slotLabel(room, slot) }, resolve(id, t, room, slot)));
+  }
+  function collageHTML(id, big) {
+    const B = BOARDS[id];
+    if (B.full) return '<div class="mbc full' + (big ? ' big' : '') + '"><img src="' + IMG(B.full) + '" alt="' + esc(B.name + ' mood board: ' + B.note) + '"></div>';
+    const im = B.imgs;
+    return '<div class="mbc' + (big ? ' big' : '') + (im[2] ? '' : ' two') + '">' +
+      '<div class="mbc-h"><span class="mbc-t">Mood board</span><span class="mbc-s">' + esc(B.sub || B.name) + '</span></div>' +
+      '<div class="mbc-g">' +
+      '<div class="mbc-side"><div class="mbc-dots">' + B.pal.slice(0, 3).map(([n, h]) => '<i style="background:' + h + '" title="' + esc(n) + '"></i>').join('') + '</div>' +
+      boardMats(id).map(m => '<span class="mbc-mat" style="' + matCss(m) + '" title="' + esc(m.label + ': ' + m.name) + '"></span>').join('') + '</div>' +
+      '<img class="mbc-main" src="' + IMG(im[0]) + '" alt="' + esc(ALT[im[0]] || '') + '">' +
+      (im[1] ? '<img class="mbc-a" src="' + IMG(im[1]) + '" alt="' + esc(ALT[im[1]] || '') + '">' : '<span class="mbc-a mbc-fill" style="background:' + B.pal[1][1] + '"></span>') +
+      (im[2] ? '<img class="mbc-b" src="' + IMG(im[2]) + '" alt="' + esc(ALT[im[2]] || '') + '">' : '') +
+      '</div></div>';
   }
   function boardCard(id, c) {
     const B = BOARDS[id], sel = c.board === id;
     return '<div class="board' + (sel ? ' is-sel' : '') + '">' +
-      '<a class="collage' + (B.imgs.length === 2 ? ' two' : '') + '" href="#board-' + id + '" aria-label="Open the ' + esc(B.name) + ' mood board">' + B.imgs.map(n => '<img src="' + IMG(n) + '" alt="">').join('') + '</a>' +
-      '<div class="bmeta"><div class="brow"><h4>' + esc(B.name) + '</h4>' + swatchesHTML(B) + '</div><p class="bnote">' + B.note + '</p>' +
+      '<a class="mbc-link" href="#board-' + id + '" aria-label="Open the ' + esc(B.name) + ' mood board">' + collageHTML(id) + '</a>' +
+      '<div class="bmeta"><div class="brow"><h4>' + esc(B.name) + '</h4>' + swatchesHTML(B) + '</div><p class="bnote">' + esc(B.note) + '</p>' +
+      '<p class="hint">Popular with ' + TIERS[B.tier].name + '</p>' +
       '<div class="bact"><a class="link" href="#board-' + id + '">Open mood board</a>' +
       '<button type="button" class="btn sm' + (sel ? '' : ' ghost') + '" data-act="pick" data-v="' + id + '" aria-pressed="' + sel + '">' + (sel ? 'Selected' : 'Choose this look') + '</button></div></div></div>';
   }
-  function stepStyle(c) {
-    const totals = TK.map(t => calc(c, t).total), area = calc(c, c.tier).area;
-    const cols = TK.map((t, i) => {
-      const T = TIERS[t];
-      return '<article class="tier' + (c.tier === t ? ' is-sel' : '') + '" data-tier="' + t + '">' +
-        '<header><div class="tname"><h3>' + T.name + '</h3><span class="tag' + (t === 's' ? ' hot' : '') + '">' + T.tag + '</span></div>' +
-        '<p class="price">' + fmtRange(totals[i]) + '</p><p class="psub">Incl. GST · your ' + BHK[c.bhk] + ', ' + fmtNum(area) + ' sq ft</p>' +
-        '<p class="tmeta">Ready in ' + T.days + ' days · ' + T.warranty + ' warranty</p></header>' +
-        '<dl class="mats">' + MATERIALS.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v[i] + '</dd></div>').join('') + '</dl>' +
-        '<div class="boards">' + boardsOf(t).map(id => boardCard(id, c)).join('') + '</div></article>';
-    }).join('');
-    return '<div class="panel"><div class="p-head"><div><h2>Choose your package and look</h2><p class="lead">Each package has its own materials and two mood boards from our projects. Prices are for your ' + BHK[c.bhk] + ' with the extras you picked.</p></div>' +
-      '<div class="row-btns"><a class="btn ghost sm" href="#compare">Compare packages</a><a class="btn ghost sm" href="#rooms">Same room, 3 packages</a></div></div>' +
-      '<div class="tswitch seg" role="group" aria-label="Package">' + TK.map(t => '<button type="button" class="opt" data-act="mtier" data-v="' + t + '" aria-pressed="' + (state.mtier === t) + '">' + TIERS[t].name + '</button>').join('') + '</div>' +
-      '<div class="tiers" data-show="' + state.mtier + '">' + cols + '</div>' + navRow(3) + '</div>';
+  function stepBoard(c) {
+    return '<div class="panel"><div class="p-head"><div><h2>Pick a mood board</h2><p class="lead">Every mood board works with every package. Pick the look you like. Colours and finishes follow the package you chose for each room.</p></div></div>' +
+      '<div class="mb-grid">' + Object.keys(BOARDS).map(id => boardCard(id, c)).join('') + '</div>' + navRow(3) + '</div>';
   }
   function scheduleHTML(c) {
     const rooms = vizRoomsFor(c), n = rooms.reduce((s, r) => s + CAT.vizRooms[r].slots.length, 0);
     return '<details class="sched"><summary><span>Colours and finishes in your look</span><span class="hint">' + n + ' choices across ' + rooms.length + ' rooms</span></summary>' +
       '<div class="tbl-wrap"><table class="cmp sch"><thead><tr><th scope="col">Room</th><th scope="col">Element</th><th scope="col">Colour</th><th scope="col">Finish</th></tr></thead><tbody>' +
       rooms.map(room => CAT.vizRooms[room].slots.map((s, i) => {
-        const r = resolve(c.board, c.tier, room, s);
+        const r = resolve(c.board, vizTier(c, room), room, s);
         return '<tr>' + (i === 0 ? '<th scope="rowgroup" rowspan="' + CAT.vizRooms[room].slots.length + '">' + esc(CAT.vizRooms[room].label) + '</th>' : '') +
           '<td>' + esc(slotLabel(room, s)) + '</td><td><span class="sch-c"><i class="chipc" style="--sw:' + r.hex + '"></i>' + esc(r.name) + ' <small>' + esc(r.code) + '</small></span></td><td>' + esc(r.finishName || '—') + '</td></tr>';
       }).join('')).join('') + '</tbody></table></div></details>';
@@ -267,29 +305,29 @@
       '</form><div id="lead-result">' + resultHTML() + '</div><div class="reset-slot lead-reset">' + resetHTML() + '</div></section>';
   }
   function stepEstimate(c) {
-    const q = calc(c, c.tier), B = BOARDS[c.board], T = TIERS[c.tier];
+    const q = calc(c), B = BOARDS[c.board], T = TIERS[maxTier(c)], u = uniformTier(c);
     const today = new Date(), valid = new Date(today.getTime() + 15 * 864e5);
     const rooms = q.rooms.map((r, ri) =>
-      '<details' + (ri === 0 ? ' open' : '') + '><summary><span class="rn">' + r.name + '</span><span class="rs">' + fmtINR(r.sub) + '</span></summary>' +
+      '<details' + (ri === 0 ? ' open' : '') + '><summary><span class="rn">' + r.name + ' ' + tpill(r.tier) + '</span><span class="rs">' + fmtINR(r.sub) + '</span></summary>' +
       '<div class="row hdr"><span>#</span><span>Item and specification</span><span class="r">Qty</span><span class="r">Rate</span><span class="r">Amount</span></div>' +
       r.lines.map((l, i) => {
         const qs = fmtNum(l.qty) + ' ' + l.unit;
         return '<div class="row"><span class="num">' + (ri + 1) + '.' + (i + 1) + '</span><span class="item"><b>' + l.name + '</b><span class="spec">' + esc(l.spec) + '</span><span class="calc">' + qs + (CFG.showRates ? ' × ' + fmtINR(l.rate) : '') + '</span></span><span class="qty">' + qs + '</span><span class="rate">' + (CFG.showRates ? fmtINR(l.rate) : '') + '</span><span class="amt">' + fmtINR(l.amt) + '</span></div>';
       }).join('') + '</details>').join('');
     return '<div class="panel quote' + (CFG.showRates ? '' : ' no-rates') + '">' +
-      '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your estimate</h2><p class="lead">Complete home interiors · ' + T.name + ' package</p></div></div>' +
+      '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your estimate</h2><p class="lead">Complete home interiors · ' + esc(pkgLabel(c)) + '</p></div></div>' +
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
       '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p></div>' +
-      '<div><p class="gt">Package</p><p class="strong">' + T.name + '</p><p>Ready in ' + T.days + ' days · ' + T.warranty + ' warranty</p></div>' +
+      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p></div>' +
       '<div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="gt">Your look</p><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div>' +
       '</div>' +
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
       '<div><span>Subtotal</span><b>' + fmtINR(q.subtotal) + '</b></div><div><span>GST ' + SET.gst + '%</span><b>' + fmtINR(q.gst) + '</b></div><div><span>Ready in</span><b>' + T.days + ' days</b></div></div>' +
       '<p class="hint mt">This estimate uses standard sizes for a ' + BHK[c.bhk] + '. Your final quote follows a free site visit and measurement.</p>' +
-      '<div class="q-switch"><span>Same home in other packages:</span>' + TK.map(t => '<button type="button" class="opt" data-act="qtier" data-v="' + t + '" aria-pressed="' + (c.tier === t) + '">' + TIERS[t].name + ' · ' + fmtL(calc(c, t).total) + '</button>').join('') + '<a class="link" href="#compare">Compare in detail</a></div>' +
+      '<div class="q-switch"><span>Every room in one package:</span>' + TK.map(t => '<button type="button" class="opt" data-act="qtier" data-v="' + t + '" aria-pressed="' + (u === t) + '">' + TIERS[t].name + ' · ' + fmtL(calc(c, t).total) + '</button>').join('') + '<button type="button" class="link" data-act="tostep" data-step="2">Change room by room</button></div>' +
       leadHTML(c) +
-      '<h3 class="sec">Your look: ' + esc(B.name) + '</h3><div class="qr-grid">' + B.imgs.map(n => '<a class="qr" href="#board-' + c.board + '"><img src="' + IMG(n) + '" alt="' + esc(ALT[n] || '') + '"><span>' + esc(ALT[n] || '') + '</span></a>').join('') + '</div>' + scheduleHTML(c) +
+      '<h3 class="sec">Your look: ' + esc(B.name) + '</h3><a class="q-mb" href="#board-' + c.board + '">' + collageHTML(c.board) + '</a>' + scheduleHTML(c) +
       '<h3 class="sec">What the estimate covers</h3><div class="boq">' + rooms + '</div>' +
       '<div class="q-bottom"><div>' +
       '<h3 class="sec">Payment schedule</h3><div class="pay">' + CAT.pay.map(([p, l]) => '<div><b>' + p + '%</b><span>' + l + '</span><em>' + fmtINR(q.total * p / 100) + '</em></div>').join('') + '</div>' +
@@ -302,20 +340,21 @@
       '</dl></div></div>';
   }
   function asideHTML(c) {
-    const B = BOARDS[c.board], totals = TK.map(t => calc(c, t).total), max = Math.max.apply(null, totals), q = calc(c, c.tier);
+    const B = BOARDS[c.board], totals = TK.map(t => calc(c, t).total), max = Math.max.apply(null, totals), q = calc(c), u = uniformTier(c);
     return '<div class="sum">' +
       '<p class="gt"><span>Your home</span><span class="badge ok">Kept on this device</span></p>' +
       '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p></div>' +
-      '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + tpill(c.tier) + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>' +
+      '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>' +
       '<div class="stot"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>Incl. GST · about ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
-      '<div class="bars" role="group" aria-label="Switch package">' + TK.map((t, i) => '<button type="button" class="bar' + (c.tier === t ? ' on' : '') + '" data-act="qtier" data-v="' + t + '"><span class="bl">' + TIERS[t].name + '</span><span class="bt"><span style="width:' + (totals[i] / max * 100).toFixed(1) + '%"></span></span><span class="bv">' + fmtL(totals[i]) + '</span></button>').join('') + '</div>' +
+      '<div class="bars" role="group" aria-label="Switch package">' + TK.map((t, i) => '<button type="button" class="bar' + (u === t ? ' on' : '') + '" data-act="qtier" data-v="' + t + '"><span class="bl">' + TIERS[t].name + '</span><span class="bt"><span style="width:' + (totals[i] / max * 100).toFixed(1) + '%"></span></span><span class="bv">' + fmtL(totals[i]) + '</span></button>').join('') + '</div>' +
       '<button type="button" class="btn full" data-act="next">' + NEXT[state.step] + '</button>' +
       '<div class="reset-slot">' + resetHTML() + '</div></div>';
   }
   function renderMbar() {
     const c = cur(), B = BOARDS[c.board], el = $('#mbar');
     if (state.view !== 'studio') { el.innerHTML = ''; return; }
-    el.innerHTML = '<div><span class="mb-t">' + TIERS[c.tier].name + ' · ' + esc(B.name) + '</span><b>' + fmtINR(calc(c, c.tier).total) + '</b></div><button type="button" class="btn" data-act="next"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'Saving…' : NEXT_SHORT[state.step]) + '</button>';
+    const u = uniformTier(c);
+    el.innerHTML = '<div><span class="mb-t">' + (u ? TIERS[u].name : 'Mixed') + ' · ' + esc(B.name) + '</span><b>' + fmtINR(calc(c).total) + '</b></div><button type="button" class="btn" data-act="next"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'Saving…' : NEXT_SHORT[state.step]) + '</button>';
   }
   function renderStudio() {
     const c = cur();
@@ -323,7 +362,7 @@
       const n = i + 1, done = n < state.step;
       return '<li><button type="button" class="step' + (done ? ' done' : '') + '" data-act="go" data-step="' + n + '"' + (state.step === n ? ' aria-current="step"' : '') + '><span class="n">' + (done ? '✓' : n) + '</span><span class="l">' + l + '</span><span class="s">' + s + '</span></button></li>';
     }).join('');
-    $('#stepbody').innerHTML = [null, stepHome, stepNeeds, stepStyle, stepEstimate][state.step](c);
+    $('#stepbody').innerHTML = [null, stepHome, stepPackage, stepBoard, stepEstimate][state.step](c);
     $('#aside').innerHTML = asideHTML(c);
     renderMbar();
   }
@@ -332,7 +371,7 @@
 
   /* ---------------- page: compare packages ---------------- */
   function pageCompare() {
-    const c = cur(), qs = TK.map(t => calc(c, t)), sel = t => c.tier === t ? ' class="sel"' : '';
+    const c = cur(), qs = TK.map(t => calc(c, t)), u = uniformTier(c), sel = t => u === t ? ' class="sel"' : '';
     const roomKeys = qs[1].rooms.map(r => r.key);
     const roomRow = key => {
       const name = qs[1].rooms.find(r => r.key === key).name;
@@ -341,18 +380,18 @@
     return '<div class="panel">' +
       '<div class="p-head"><div><p class="gt">Package comparison</p><h2>Essential, Comfort and Luxury side by side</h2><p class="lead">Prices are for your ' + BHK[c.bhk] + ' of ' + fmtNum(qs[0].area) + ' sq ft with the extras you picked, including GST. <a class="link" href="#" data-act="tostep" data-step="1">Change your home</a></p></div></div>' +
       '<div class="cmp-cards">' + TK.map((t, i) => {
-        const T = TIERS[t], b0 = BOARDS[boardsOf(t)[0]];
-        return '<article class="cmp-card' + (c.tier === t ? ' is-sel' : '') + '"><img src="' + IMG(b0.imgs[0]) + '" alt="' + esc(ALT[b0.imgs[0]] || '') + '">' +
+        const T = TIERS[t];
+        return '<article class="cmp-card' + (u === t ? ' is-sel' : '') + '"><img src="img/compare/living-' + T.name.toLowerCase() + '.webp" alt="Living room in the ' + T.name + ' package" loading="lazy">' +
           '<div class="cmp-body"><div class="tname"><h3>' + T.name + '</h3><span class="tag' + (t === 's' ? ' hot' : '') + '">' + T.tag + '</span></div>' +
           '<p class="price">' + fmtINR(qs[i].total) + '</p><p class="psub">About ' + fmtINR(qs[i].total / qs[i].area) + ' per sq ft</p>' +
-          '<button type="button" class="btn sm' + (c.tier === t ? '' : ' ghost') + '" data-act="choosetier" data-v="' + t + '">' + (c.tier === t ? 'Your package' : 'Choose ' + T.name) + '</button></div></article>';
+          '<button type="button" class="btn sm' + (u === t ? '' : ' ghost') + '" data-act="choosetier" data-v="' + t + '">' + (u === t ? 'Your package' : 'Choose ' + T.name + ' for every room') + '</button></div></article>';
       }).join('') + '</div>' +
       '<h3 class="sec">Materials and service</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       MATERIALS.map(([k, v]) => '<tr><th scope="row">' + k + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + v[i] + '</td>').join('') + '</tr>').join('') +
       '<tr><th scope="row">Warranty</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].warranty + '</td>').join('') + '</tr>' +
       '<tr><th scope="row">Ready in</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].days + ' days</td>').join('') + '</tr>' +
-      '<tr><th scope="row">Mood boards</th>' + TK.map(t => '<td' + sel(t) + '>' + boardsOf(t).map(id => '<a class="link" href="#board-' + id + '">' + esc(BOARDS[id].name) + '</a>').join('<br>') + '</td>').join('') + '</tr>' +
       '</tbody></table></div>' +
+      '<p class="hint mt">You can also mix packages, for example Luxury in the living room and Comfort in the bedrooms. <a class="link" href="#" data-act="tostep" data-step="2">Choose room by room</a></p>' +
       '<h3 class="sec">Price room by room</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col">Room</th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       roomKeys.map(roomRow).join('') +
       '<tr><th scope="row">GST ' + SET.gst + '%</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + fmtINR(qs[i].gst) + '</td>').join('') + '</tr>' +
@@ -362,20 +401,20 @@
 
   /* ---------------- page: one mood board ---------------- */
   function pageBoard(id) {
-    const B = BOARDS[id], c = cur(), t = B.tier, T = TIERS[t], ti = TK.indexOf(t);
-    const cc = Object.assign({}, c, { tier: t, board: id }), price = calc(cc, t).total;
-    const rooms = vizRoomsFor(cc);
+    const B = BOARDS[id], c = cur(), t = B.tier;
+    const rooms = vizRoomsFor(c);
     const others = Object.keys(BOARDS).filter(k => k !== id);
     return '<div class="panel">' +
-      '<p class="crumbs"><a class="link" href="#">Studio</a> / <a class="link" href="#compare">Packages</a> / ' + esc(B.name) + '</p>' +
-      '<div class="p-head"><div><p class="gt">' + T.name + ' mood board</p><h2>' + esc(B.name) + '</h2><p class="lead">' + B.note + ' The photos are InspaceCraft projects in this style.</p></div>' +
-      '<div class="d-pill">' + tpill(t) + '<span>' + fmtINR(price) + ' for your ' + BHK[c.bhk] + '</span></div></div>' +
-      '<div class="mb-gal' + (B.imgs.length === 2 ? ' two' : '') + '">' + B.imgs.map((n, i) => '<figure' + (i === 0 ? ' class="main"' : '') + '><img src="' + IMG(n) + '" alt="' + esc(ALT[n] || '') + '"><figcaption>' + esc(ALT[n] || '') + '</figcaption></figure>').join('') + '</div>' +
+      '<p class="crumbs"><a class="link" href="#">Studio</a> / <a class="link" href="#" data-act="tostep" data-step="3">Mood boards</a> / ' + esc(B.name) + '</p>' +
+      '<div class="p-head"><div><p class="gt">Mood board</p><h2>' + esc(B.name) + '</h2><p class="lead">' + esc(B.note) + ' Works with every package.</p></div>' +
+      '<div class="d-pill">' + tpill(t) + '<span>Popular with ' + TIERS[t].name + '</span></div></div>' +
+      '<div class="mb-page"><div class="mb-big">' + collageHTML(id, true) + '</div><div class="mb-info">' +
       '<h3 class="sec">Colour palette</h3><div class="pal">' + B.pal.map(([n, h]) => '<div><i style="background:' + h + '"></i><b>' + esc(n) + '</b><span>' + h + '</span></div>').join('') + '</div>' +
-      '<h3 class="sec">Materials in ' + T.name + '</h3><dl class="mats two">' + MATERIALS.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v[ti] + '</dd></div>').join('') + '</dl>' +
-      '<h3 class="sec">Room by room</h3><div class="mb-rooms">' + rooms.map(room => '<div class="mb-room"><h4>' + esc(CAT.vizRooms[room].label) + '</h4><ul>' + CAT.vizRooms[room].slots.map(s => { const r = resolve(id, t, room, s); return '<li><i class="chipc" style="--sw:' + r.hex + '"></i><span>' + esc(slotLabel(room, s)) + '</span><b>' + esc(r.name) + '</b>' + (r.finishName ? '<small>' + esc(r.finishName) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>').join('') + '</div>' +
+      '<h3 class="sec">Key materials</h3><ul class="mb-mats">' + boardMats(id).map(m => '<li><span class="mbc-mat" style="' + matCss(m) + '"></span><span><b>' + esc(m.name) + '</b><small>' + esc(m.label) + (m.finishName ? ' · ' + esc(m.finishName) : '') + '</small></span></li>').join('') + '</ul>' +
+      '</div></div>' +
+      '<h3 class="sec">Room by room, in your packages</h3><div class="mb-rooms">' + rooms.map(room => '<div class="mb-room"><h4>' + esc(CAT.vizRooms[room].label) + ' ' + tpill(vizTier(c, room)) + '</h4><ul>' + CAT.vizRooms[room].slots.map(s => { const r = resolve(id, vizTier(c, room), room, s); return '<li><i class="chipc" style="--sw:' + r.hex + '"></i><span>' + esc(slotLabel(room, s)) + '</span><b>' + esc(r.name) + '</b>' + (r.finishName ? '<small>' + esc(r.finishName) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>').join('') + '</div>' +
       '<div class="navrow"><button type="button" class="btn ghost" data-act="reqboard" data-v="' + id + '">Request a 3D design in this look</button><button type="button" class="btn" data-act="pickgo" data-v="' + id + '">' + (c.board === id ? 'Keep this look and see my estimate' : 'Choose this look') + '</button></div>' +
-      '<h3 class="sec">Other mood boards</h3><div class="mb-others">' + others.map(k => '<a class="qr" href="#board-' + k + '"><img src="' + IMG(BOARDS[k].imgs[0]) + '" alt=""><span>' + esc(BOARDS[k].name) + ' · ' + TIERS[BOARDS[k].tier].name + '</span></a>').join('') + '</div></div>';
+      '<h3 class="sec">Other mood boards</h3><div class="mb-others">' + others.map(k => '<a class="qr" href="#board-' + k + '"><img src="' + IMG(BOARDS[k].imgs[0]) + '" alt=""><span>' + esc(BOARDS[k].name) + '</span></a>').join('') + '</div></div>';
   }
 
   /* ---------------- page: same room in each package ---------------- */
@@ -410,7 +449,7 @@
       '<div class="fgrid three">' +
       '<div class="field"><label for="r-room">Room</label>' + selectHTML('r-room', CAT.requestRooms, r.room, 'data-rq="room"') + '</div>' +
       '<div class="field"><label for="r-tier">Package</label><select id="r-tier" data-rq="tier">' + TK.map(t => '<option value="' + t + '"' + (r.tier === t ? ' selected' : '') + '>' + TIERS[t].name + '</option>').join('') + '</select></div>' +
-      '<div class="field"><label for="r-board">Look (optional)</label><select id="r-board" data-rq="board"><option value="">No preference</option>' + Object.keys(BOARDS).map(k => '<option value="' + k + '"' + (r.board === k ? ' selected' : '') + '>' + esc(BOARDS[k].name) + ' · ' + TIERS[BOARDS[k].tier].name + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="r-board">Look (optional)</label><select id="r-board" data-rq="board"><option value="">No preference</option>' + Object.keys(BOARDS).map(k => '<option value="' + k + '"' + (r.board === k ? ' selected' : '') + '>' + esc(BOARDS[k].name) + '</option>').join('') + '</select></div>' +
       '</div><div class="fgrid three">' +
       '<div class="field"><label for="r-name">Your name</label><input id="r-name" data-rq="name" autocomplete="name" value="' + esc(r.name) + '"><p class="err" id="re-name" hidden></p></div>' +
       '<div class="field"><label for="r-mobile">Mobile number</label><input id="r-mobile" data-rq="mobile" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(r.mobile) + '"><p class="err" id="re-mobile" hidden></p></div>' +
@@ -494,7 +533,7 @@
     if (!(window.jspdf && window.jspdf.jsPDF)) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
     const PW = 210, PH = 297, M = 14, CW = PW - 2 * M, bottom = PH - 18;
-    const q = calc(c, c.tier), T = TIERS[c.tier], Bd = BOARDS[c.board];
+    const q = calc(c), T = TIERS[maxTier(c)], Bd = BOARDS[c.board], u = uniformTier(c);
     const today = new Date(), valid = new Date(Date.now() + 15 * 864e5);
     const INK = [22, 18, 19], MUTE = [122, 113, 116], LINE = [225, 218, 213];
     const col = a => doc.setTextColor(a[0], a[1], a[2]);
@@ -512,7 +551,7 @@
     const party = (x, label, lines) => { font('bold', 7.5); col(MUTE); doc.text(label.toUpperCase(), x, y); lines.filter(Boolean).forEach((l, i) => { font(i === 0 ? 'bold' : 'normal', 9.5); col(INK); doc.text(doc.splitTextToSize(String(l), CW / 3 - 4)[0] || '', x, y + 5 + i * 4.6); }); };
     party(M, 'Prepared for', [c.name || 'Customer', c.mobile, c.email, (c.society ? c.society + ', ' : '') + c.locality + ', Ranchi']);
     party(M + CW / 3, 'Home', [BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft', c.purpose + ' · ' + c.possession, c.family.join(', ')]);
-    party(M + 2 * CW / 3, 'Package and look', [T.name + ' · ' + Bd.name, 'Ready in ' + T.days + ' days', T.warranty + ' warranty']);
+    party(M + 2 * CW / 3, 'Package and look', [pkgLabel(c), 'Look: ' + Bd.name, 'Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '')]);
     y += 25;
     doc.setFillColor(253, 240, 240); doc.roundedRect(M, y, CW, 16, 2, 2, 'F');
     font('bold', 7.5); col(MUTE); doc.text('ESTIMATED TOTAL, INCLUDING GST', M + 5, y + 6);
@@ -521,17 +560,24 @@
     y += 21;
     font('normal', 8.2); col(MUTE); doc.text('This estimate uses standard sizes for a ' + BHK[c.bhk] + '. Your final quote follows a free site visit and measurement.', M, y); y += 7;
     heading('Your look: ' + Bd.name);
-    const pics = Bd.imgs.slice(0, 3), w = (CW - 4 * (pics.length - 1)) / pics.length, h = w * 0.66;
-    ensure(h + 8);
-    for (let i = 0; i < pics.length; i++) { try { doc.addImage(await img(IMG(pics[i])), 'JPEG', M + i * (w + 4), y, w, h); } catch (e) { /* skip */ } }
-    y += h + 4; font('normal', 8); col(MUTE); doc.text(Bd.note, M, y); y += 7;
+    if (Bd.full) {
+      const h = 110, w = h * 0.72;
+      ensure(h + 8);
+      try { doc.addImage(await img(IMG(Bd.full)), 'JPEG', M + (CW - w) / 2, y, w, h); } catch (e) { /* skip */ }
+      y += h + 4;
+    } else {
+      const pics = Bd.imgs.slice(0, 3), w = (CW - 4 * (pics.length - 1)) / pics.length, h = w * 0.66;
+      ensure(h + 8);
+      for (let i = 0; i < pics.length; i++) { try { doc.addImage(await img(IMG(pics[i])), 'JPEG', M + i * (w + 4), y, w, h); } catch (e) { /* skip */ } }
+      y += h + 4;
+    } font('normal', 8); col(MUTE); doc.text(Bd.note, M, y); y += 7;
     heading('What the estimate covers');
     const X = { item: M + 2, qty: PW - M - 60, rate: PW - M - 32, amt: PW - M - 2 };
     const header = () => { doc.setFillColor(247, 243, 238); doc.rect(M, y - 4, CW, 6.2, 'F'); font('bold', 7.2); col(MUTE); doc.text('ITEM AND SPECIFICATION', X.item, y); doc.text('QTY', X.qty, y, { align: 'right' }); if (CFG.showRates) doc.text('RATE', X.rate, y, { align: 'right' }); doc.text('AMOUNT', X.amt, y, { align: 'right' }); y += 5.5; };
     header();
     q.rooms.forEach((r, ri) => {
       if (y + 14 > bottom) { doc.addPage(); y = M + 4; header(); }
-      font('bold', 9.5); col(INK); doc.text((ri + 1) + '. ' + r.name, X.item, y); doc.text(fmtRs(r.sub), X.amt, y, { align: 'right' });
+      font('bold', 9.5); col(INK); doc.text((ri + 1) + '. ' + r.name + '  ·  ' + TIERS[r.tier].name, X.item, y); doc.text(fmtRs(r.sub), X.amt, y, { align: 'right' });
       y += 1.8; doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, PW - M, y); y += 4.2;
       r.lines.forEach(l => {
         font('normal', 7.6);
@@ -557,7 +603,7 @@
       ensure(10 + R.slots.length * 4.4);
       font('bold', 9); col(INK); doc.text(R.label, M + 2, y); y += 4.6;
       R.slots.forEach(s => {
-        const r = resolve(c.board, c.tier, room, s), rgb = hexRgb(r.hex);
+        const r = resolve(c.board, vizTier(c, room), room, s), rgb = hexRgb(r.hex);
         doc.setFillColor(rgb[0], rgb[1], rgb[2]); doc.setDrawColor(200, 195, 190); doc.roundedRect(M + 3, y - 2.8, 3.4, 3.4, 0.6, 0.6, 'FD');
         font('normal', 8.4); col(INK); doc.text(slotLabel(room, s), M + 9, y); doc.text(r.name + ' (' + r.code + ')', M + 70, y);
         col(MUTE); doc.text(r.finishName || '', M + 130, y); y += 4.4;
@@ -581,13 +627,13 @@
   }
   function leadKey() { const o = {}; SAVE_FIELDS.forEach(k => { o[k] = C[k]; }); return JSON.stringify(o); }
   function leadPayload(pdfBase64, pdfName, honeypot) {
-    const c = C, q = calc(c, c.tier), T = TIERS[c.tier], B = BOARDS[c.board];
-    const colours = vizRoomsFor(c).map(room => CAT.vizRooms[room].label + ': ' + CAT.vizRooms[room].slots.map(s => { const r = resolve(c.board, c.tier, room, s); return slotLabel(room, s) + ' ' + r.name + (r.finishName ? ' (' + r.finishName + ')' : ''); }).join('; ')).join(' | ');
+    const c = C, q = calc(c), B = BOARDS[c.board];
+    const colours = vizRoomsFor(c).map(room => CAT.vizRooms[room].label + ': ' + CAT.vizRooms[room].slots.map(s => { const r = resolve(c.board, vizTier(c, room), room, s); return slotLabel(room, s) + ' ' + r.name + (r.finishName ? ' (' + r.finishName + ')' : ''); }).join('; ')).join(' | ');
     return {
       quoteNo: state.quoteNo, name: c.name.trim(), mobile: c.mobile.trim(), email: c.email.trim(), society: c.society.trim(),
       locality: c.locality, home: BHK[c.bhk], area: q.area, purpose: c.purpose, possession: c.possession,
-      family: c.family.join(', '), priorities: c.priorities.join(', '), extras: CAT.reqs.filter(r => c.req[r.key]).map(r => r.name).join(', '),
-      package: T.name, look: B.name, total: Math.round(q.total), subtotal: Math.round(q.subtotal), gst: Math.round(q.gst),
+      family: c.family.join(', '), priorities: c.priorities.join(', '), extras: CAT.extras.filter(x => c.extras[x.key]).map(x => x.name).join(', '),
+      package: pkgLabel(c), roomPackages: roomsFor(c).map(R => R.name + ': ' + TIERS[tierOf(c, R.key)].name).join(', '), look: B.name, total: Math.round(q.total), subtotal: Math.round(q.subtotal), gst: Math.round(q.gst),
       colours, callTime: c.callTime, message: c.message.trim().slice(0, 1000),
       pdfName, pdfBase64: pdfBase64 || '', source: location.href.split('#')[0], website: honeypot || ''
     };
@@ -653,7 +699,7 @@ const COLUMNS = [
   ['submittedAt', 'Submitted at'], ['quoteNo', 'Estimate no.'], ['name', 'Name'], ['mobile', 'Mobile'], ['email', 'Email'],
   ['society', 'Society or building'], ['locality', 'Locality'], ['home', 'Home'], ['area', 'Carpet area (sq ft)'], ['purpose', 'Purpose'],
   ['possession', 'Possession'], ['family', 'Who lives here'], ['priorities', 'Priorities'], ['extras', 'Extras'],
-  ['package', 'Package'], ['look', 'Look'], ['total', 'Estimated total (Rs.)'], ['subtotal', 'Subtotal (Rs.)'], ['gst', 'GST (Rs.)'],
+  ['package', 'Package'], ['roomPackages', 'Package by room'], ['look', 'Look'], ['total', 'Estimated total (Rs.)'], ['subtotal', 'Subtotal (Rs.)'], ['gst', 'GST (Rs.)'],
   ['colours', 'Colours and finishes'], ['callTime', 'Best time to call'], ['message', 'Message'], ['pdf', 'PDF'], ['source', 'Page']
 ];
 
@@ -760,10 +806,10 @@ function json_(o) {
     else { renderStudio(); scrollStudio(); }
     persist();
   }
-  function setTier(c, t) { c.tier = t; if (BOARDS[c.board].tier !== t) c.board = boardsOf(t)[0]; state.mtier = t; }
+  function setTier(c, t) { c.tier = t; ROOMS.forEach(R => { c.roomTier[R.key] = t; }); state.mtier = t; }
   function pickBoard(c, id) {
-    if (c.board !== id) { c.board = id; c.tier = BOARDS[id].tier; toast(BOARDS[id].name + ' in ' + TIERS[c.tier].name + ' selected'); }
-    state.mtier = c.tier; persist();
+    if (c.board !== id) { c.board = id; toast(BOARDS[id].name + ' selected'); }
+    persist();
   }
 
   /* ---------------- events ---------------- */
@@ -779,7 +825,8 @@ function json_(o) {
       case 'bhk': c.bhk = +v; c.area = STD_AREA[c.bhk]; persist(); renderStudio(); break;
       case 'purpose': c.purpose = v; persist(); renderStudio(); break;
       case 'chip': { const arr = c[a.dataset.g], i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); a.setAttribute('aria-pressed', String(i < 0)); persist(); break; }
-      case 'req': c.req[v] = !c.req[v]; persist(); renderStudio(); break;
+      case 'extra': c.extras[v] = !c.extras[v]; persist(); renderStudio(); break;
+      case 'alltier': setTier(c, v); persist(); renderStudio(); toast('Every room set to ' + TIERS[v].name); break;
       case 'pick': pickBoard(c, v); renderStudio(); break;
       case 'pickgo': pickBoard(c, v); goStep(LAST); break;
       case 'choosetier': setTier(c, v); persist(); render(); toast(TIERS[v].name + ' selected'); break;
@@ -801,7 +848,8 @@ function json_(o) {
   });
   document.addEventListener('input', e => {
     const t = e.target, c = cur();
-    if (t.dataset.f) { c[t.dataset.f] = t.dataset.f === 'area' ? (parseInt(t.value, 10) || 0) : t.value; renderLive(); persist(); }
+    if (t.dataset.rt) { if (TK.indexOf(t.value) >= 0) { c.roomTier[t.dataset.rt] = t.value; persist(); renderStudio(); const s = $('#rt-' + t.dataset.rt); if (s) s.focus(); } }
+    else if (t.dataset.f) { c[t.dataset.f] = t.dataset.f === 'area' ? (parseInt(t.value, 10) || 0) : t.value; renderLive(); persist(); }
     else if (t.dataset.lf) { c[t.dataset.lf] = t.value; setLeadErr(t.dataset.lf, ''); persist(); }
     else if (t.dataset.rq) { state.req[t.dataset.rq] = t.value; }
   });

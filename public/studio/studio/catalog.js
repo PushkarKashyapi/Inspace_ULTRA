@@ -46,7 +46,8 @@ window.IC_CATALOG = {
     ['Hardware', ['Soft-close hinges, SS channels', 'Hettich or equal, tandem drawers', 'Blum or equal, lift-ups, magic corner']],
     ['Countertop', ['Granite', 'Quartz', 'Sintered stone']],
     ['False ceiling', ['Plain gypsum, LED panels', 'Gypsum with cove and profile lights', 'Multi-level, veneer inlay, COB spots']],
-    ['Walls', ['Economy emulsion, texture accent', 'Premium emulsion, fluted panels', 'Luxury emulsion, veneer slats']]
+    ['TV unit', ['Laminate, open shelves', 'Fluted panel, floating unit', 'Veneer slats, floating unit']],
+    ['Beds', ['Laminate, box storage', 'Upholstered headboard, hydraulic lift', 'Panelled headboard, hydraulic lift']]
   ],
 
   /* ---------- Colours and finishes ---------- */
@@ -167,26 +168,17 @@ window.IC_CATALOG = {
     headboard: 'fabric:stone', bedding: 'fabric:ivoryf', kidsAccent: { c: 'shutter:powderblue', f: 'matte' }
   },
 
-  /* Rooms in the 3D designer */
+  /* Rooms in the colour schedule. tierOf: the room whose package sets the finishes */
   vizRooms: {
-    living: { label: 'Living and dining', short: 'Living', type: 'living', slots: ['wall', 'feature', 'sofa', 'storage', 'table', 'curtain', 'rug', 'floor', 'metal'], labels: { feature: 'TV feature wall', sofa: 'Sofa and dining chairs', curtain: 'Curtains, cushions, armchair' } },
-    kitchen: { label: 'Kitchen', short: 'Kitchen', type: 'kitchen', slots: ['kbase', 'kwall', 'counter', 'splash', 'wall', 'floor', 'metal'] },
-    master: { label: 'Master bedroom', short: 'Master', type: 'bedroom', params: { size: 'master' }, slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'rug', 'floor', 'metal'], labels: { feature: 'Headboard wall', storage: 'Bed base and side tables' } },
-    bed2: { label: 'Bedroom 2', short: 'Bedroom 2', type: 'bedroom', min: 1, params: { size: 'second' }, slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'rug', 'floor', 'metal'], labels: { feature: 'Headboard wall', storage: 'Bed base and side tables' } },
-    kids: { label: 'Kids bedroom', short: 'Kids', type: 'kids', min: 2, slots: ['wall', 'arch', 'kidsAccent', 'wardrobe', 'bedding', 'curtain', 'rug', 'floor'], labels: { kidsAccent: 'Fun colour (bed, desk, shutters)', curtain: 'Curtains' } },
-    guest: { label: 'Guest bedroom', short: 'Guest', type: 'bedroom', min: 3, params: { size: 'second' }, slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'rug', 'floor', 'metal'], labels: { feature: 'Headboard wall', storage: 'Bed base and side tables' } }
+    living: { label: 'Living and dining', short: 'Living', tierOf: 'living', slots: ['wall', 'feature', 'sofa', 'storage', 'table', 'curtain', 'rug', 'floor', 'metal'], labels: { feature: 'TV feature wall', sofa: 'Sofa and dining chairs', curtain: 'Curtains and cushions' } },
+    kitchen: { label: 'Modular kitchen', short: 'Kitchen', tierOf: 'kitchen', slots: ['kbase', 'kwall', 'counter', 'splash', 'wall', 'floor', 'metal'] },
+    master: { label: 'Master bedroom', short: 'Master', tierOf: 'master', slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'rug', 'floor', 'metal'], labels: { feature: 'Headboard wall', storage: 'Bed base' } },
+    bed2: { label: 'Bedroom 2', short: 'Bedroom 2', tierOf: 'bed2', min: 1, slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'floor'], labels: { feature: 'Headboard wall', storage: 'Bed base' } },
+    bed3: { label: 'Bedroom 3', short: 'Bedroom 3', tierOf: 'bed3', min: 2, slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'floor'], labels: { feature: 'Headboard wall', storage: 'Bed base' } },
+    bed4: { label: 'Bedroom 4', short: 'Bedroom 4', tierOf: 'bed4', min: 3, slots: ['wall', 'feature', 'headboard', 'bedding', 'wardrobe', 'storage', 'curtain', 'floor'], labels: { feature: 'Headboard wall', storage: 'Bed base' } }
   },
-  viewNames: ['Wide', 'Eye level', 'Detail'],
 
-  /* Links between BOQ lines and the colours chosen in 3D */
-  boqLinks: {
-    living: { tv: ['living', 'storage'], crockery: ['living', 'storage'], accent: ['living', 'feature'] },
-    kitchen: { kit_cab: ['kitchen', 'kbase'], kit_top: ['kitchen', 'counter'], kit_dado: ['kitchen', 'splash'] },
-    master: { wardrobe: ['master', 'wardrobe'], bed_k: ['master', 'headboard'], side: ['master', 'storage'], dresser: ['master', 'storage'], accent: ['master', 'feature'] },
-    bed2: { wardrobe: ['bed2', 'wardrobe'], bed_q: ['bed2', 'headboard'], side: ['bed2', 'storage'] },
-    kids: { wardrobe: ['kids', 'wardrobe'], bed_s: ['kids', 'kidsAccent'], study: ['kids', 'kidsAccent'] },
-    guest: { wardrobe: ['guest', 'wardrobe'], bed_q: ['guest', 'headboard'], side: ['guest', 'storage'] }
-  },
+
 
   /* ---------- Mood boards ---------- */
   alt: {
@@ -197,9 +189,20 @@ window.IC_CATALOG = {
     'k-walnut': 'Walnut and black kitchen', 'b-walkin': 'Master suite with walk-in wardrobe', 'l-heritage': 'Classic living room with arched mural',
     'k-island': 'Classic wood kitchen with island', 'b-attic': 'Attic bedroom with warm brown walls'
   },
+  /* Each board: name, sub (line under MOOD BOARD), imgs (photos in img/, .jpg), pal (colour circles),
+     look (colours per element), tier (the package it suits best).
+     full: a finished mood board image in img/ that is shown instead of the built collage. */
   boards: {
+    n1: {
+      tier: 's', name: 'Natural Calm', sub: 'Living & Natural Area', full: 'mb-natural', imgs: ['mb-natural'],
+      note: 'Ivory boucle and linen, sage grey, oak chevron floors, brass accents and green velvet chairs.',
+      pal: [['Ivory', '#D9D3C8'], ['Sage grey', '#868B80'], ['Copper', '#B5835F'], ['Forest velvet', '#3F5B45']],
+      look: {
+        all: { wall: 'paint:linen', feature: { c: 'shutter:pebble', f: 'fluted' }, sofa: 'fabric:oatmeal', storage: { c: 'wood:oak', f: 'woodgrain' }, table: 'wood:oak', curtain: 'fabric:ivoryf', rug: 'fabric:stone', floor: 'floor:f_oak', metal: 'metal:brass', kbase: { c: 'shutter:pebble', f: 'matteacr' }, kwall: { c: 'wood:oak', f: 'woodgrain' }, counter: 'stone:sand', splash: { c: 'tile:t_grey', f: 'tile' }, wardrobe: { c: 'shutter:cashmere', f: 'suede' }, headboard: 'fabric:oatmeal', bedding: 'fabric:ivoryf', arch: 'paint:sagemist', kidsAccent: { c: 'shutter:sage', f: 'matte' } }
+      }
+    },
     b1: {
-      tier: 'b', name: 'Scandi Light', imgs: ['l-minimal', 'k-scandi', 'c-study'],
+      tier: 'b', name: 'Scandi Light', sub: 'Light & Airy Home', imgs: ['l-minimal', 'k-scandi', 'c-study'],
       note: 'Matte white and light-oak laminates, black handles, soft blue for the kids room.',
       pal: [['Chalk white', '#F2F0EB'], ['Pebble grey', '#B8B3AA'], ['Light oak', '#D6B58A'], ['Mist blue', '#A7BFD0']],
       look: {
@@ -208,7 +211,7 @@ window.IC_CATALOG = {
       }
     },
     b2: {
-      tier: 'b', name: 'Blush Pastel', imgs: ['b-wardrobe', 'k-modern', 'c-creative'],
+      tier: 'b', name: 'Blush Pastel', sub: 'Soft Pastel Home', imgs: ['b-wardrobe', 'k-modern', 'c-creative'],
       note: 'Blush fluted wardrobes, sage kitchen shutters, cream walls, rounded edges for kids.',
       pal: [['Blush', '#E7C6BE'], ['Cream', '#F3EADF'], ['Sage mist', '#BFC9B0'], ['Soft walnut', '#8C6B52']],
       look: {
@@ -217,7 +220,7 @@ window.IC_CATALOG = {
       }
     },
     s1: {
-      tier: 's', name: 'Sage & Oak', imgs: ['l-lounge', 'b-accent', 'c-colorpop'],
+      tier: 's', name: 'Sage & Oak', sub: 'Living & Green Accents', imgs: ['l-lounge', 'b-accent', 'c-colorpop'],
       note: 'Sage and oak, a fluted accent wall, brass pendant lights, cushioned seating.',
       pal: [['Sage', '#93A384'], ['Oak', '#C2965F'], ['Ivory', '#EEE7D9'], ['Teal blue', '#3F6E7A']],
       look: {
@@ -226,7 +229,7 @@ window.IC_CATALOG = {
       }
     },
     s2: {
-      tier: 's', name: 'Warm Contemporary', imgs: ['l-openplan', 'c-bunk'],
+      tier: 's', name: 'Warm Contemporary', sub: 'Warm Modern Home', imgs: ['l-openplan', 'c-bunk'],
       note: 'Navy and walnut on warm greige walls, fluted wood, bold colour blocks for kids.',
       pal: [['Navy', '#2E3C59'], ['Taupe', '#A59D92'], ['Walnut', '#77543A'], ['Warm white', '#F4F2EE']],
       look: {
@@ -235,7 +238,7 @@ window.IC_CATALOG = {
       }
     },
     p1: {
-      tier: 'p', name: 'Modern Luxury', imgs: ['hero', 'k-walnut', 'b-walkin'],
+      tier: 'p', name: 'Modern Luxury', sub: 'Luxury Living', imgs: ['hero', 'k-walnut', 'b-walkin'],
       note: 'Walnut veneer slats, black and brass details, glass-front wardrobe, layered lighting.',
       pal: [['Espresso', '#3A2A22'], ['Walnut', '#6E4A32'], ['Brass', '#C2A26B'], ['Ivory marble', '#ECE6DC']],
       look: {
@@ -244,7 +247,7 @@ window.IC_CATALOG = {
       }
     },
     p2: {
-      tier: 'p', name: 'Classic Heritage', imgs: ['l-heritage', 'k-island', 'b-attic'],
+      tier: 'p', name: 'Classic Heritage', sub: 'Classic Heritage Home', imgs: ['l-heritage', 'k-island', 'b-attic'],
       note: 'Teak veneer, warm brass, a burgundy and ochre palette, carved-look details.',
       pal: [['Teak', '#8A5A34'], ['Antique cream', '#EFE4CF'], ['Burgundy', '#7A2E2E'], ['Forest', '#4E6B4A']],
       look: {
@@ -254,58 +257,49 @@ window.IC_CATALOG = {
     }
   },
 
-  /* ---------- Rate card (sample rates, per package) ---------- */
+  /* ---------- Rate card (sample rates, per package: Essential, Comfort, Luxury) ---------- */
   items: {
     kit_cab: { name: 'Modular kitchen cabinets', unit: 'sq ft', r: [1050, 1450, 2250], spec: ['Base, wall and loft units. BWR ply, laminate', 'Base, wall and loft units. BWP ply, acrylic', 'Base, wall and loft units. Marine ply, PU lacquer'] },
     kit_top: { name: 'Kitchen countertop', unit: 'rft', r: [650, 1400, 2600], spec: ['Granite, 18 mm', 'Quartz, 15 mm', 'Sintered stone, 12 mm'] },
     kit_hw: { name: 'Kitchen hardware and accessories', unit: 'set', r: [10000, 22000, 48000], spec: ['SS baskets, cutlery tray, soft-close hinges', 'Hettich or equal: tandem drawers, bottle pull-out', 'Blum or equal: lift-ups, magic corner, tall unit'] },
     kit_dado: { name: 'Kitchen backsplash', unit: 'sq ft', r: [100, 170, 420], spec: ['Ceramic tiles', 'Designer tiles', 'Back-painted glass'] },
-    wardrobe: { name: 'Wardrobe with loft', unit: 'sq ft', r: [950, 1350, 2050], spec: ['Swing shutters, laminate', 'Sliding shutters, acrylic with profile', 'PU and fluted glass, sensor lights'] },
     tv: { name: 'TV unit with back panel', unit: 'sq ft', r: [1000, 1450, 2200], spec: ['Laminate, open shelves', 'Fluted panel, floating unit', 'Veneer slats, floating unit'] },
-    crockery: { name: 'Crockery unit', unit: 'sq ft', r: [1050, 1500, 2300], spec: ['Laminate, glass shutters', 'Acrylic, profile glass shutters', 'PU, fluted glass, lit shelves'] },
-    shoe: { name: 'Foyer shoe unit', unit: 'sq ft', r: [900, 1300, 1950], spec: ['Laminate, louvered shutters', 'Laminate with seat', 'Veneer with mirror and seat'] },
+    wardrobe: { name: 'Wardrobe with loft', unit: 'sq ft', r: [950, 1350, 2050], spec: ['Swing shutters, laminate', 'Sliding shutters, acrylic with profile', 'PU and fluted glass, sensor lights'] },
     bed_k: { name: 'King bed with storage', unit: 'nos', r: [26000, 40000, 72000], spec: ['Laminate, box storage', 'Upholstered headboard, hydraulic lift', 'Panelled headboard, hydraulic lift'] },
     bed_q: { name: 'Queen bed with storage', unit: 'nos', r: [22000, 34000, 60000], spec: ['Laminate, box storage', 'Upholstered headboard, hydraulic lift', 'Panelled headboard, hydraulic lift'] },
-    bed_s: { name: 'Single bed with storage', unit: 'nos', r: [15000, 24000, 42000], spec: ['Laminate, drawer storage', 'Rounded edges, drawers', 'Upholstered, trundle drawer'] },
-    side: { name: 'Bedside table', unit: 'nos', r: [4000, 6500, 11500], spec: ['Laminate, one drawer', 'Acrylic, two drawers', 'Veneer, fluted front'] },
-    dresser: { name: 'Dresser with mirror', unit: 'nos', r: [10000, 16000, 28000], spec: ['Laminate, wall mirror', 'Acrylic, lit mirror', 'Veneer, lit mirror, stool'] },
-    study: { name: 'Study table with storage', unit: 'nos', r: [9000, 15000, 26000], spec: ['Laminate, open shelf', 'Laminate, pin-up board, drawers', 'Veneer, lit shelves, drawers'] },
-    pooja: { name: 'Pooja unit', unit: 'nos', r: [14000, 26000, 55000], spec: ['Laminate, jaali doors', 'CNC jaali, back-lit', 'Solid-surface jaali, brass bells'] },
     ceiling: { name: 'False ceiling', unit: 'sq ft', r: [80, 105, 160], spec: ['Plain gypsum', 'Gypsum with cove and profile', 'Multi-level, veneer inlay'] },
-    accent: { name: 'Accent wall', unit: 'sq ft', r: [70, 260, 620], spec: ['Texture paint', 'Fluted panels', 'Veneer slats, metal inlay'] },
-    wallpaper: { name: 'Wallpaper', unit: 'roll', r: [1600, 3000, 5200], spec: ['Printed paper', 'Washable vinyl', 'Imported textured'] },
-    lights: { name: 'Light points', unit: 'nos', r: [500, 900, 1800], spec: ['LED panels and downlights', 'Profile lights and spotlights', 'COB spots with dimmers'] },
-    paint: { name: 'Wall and ceiling painting', unit: 'sq ft', r: [14, 20, 30], spec: ['Putty, economy emulsion', 'Putty, premium emulsion', 'Putty, luxury emulsion'] }
+    sofa: { name: 'Sofa', unit: 'nos', r: [35000, 60000, 110000], spec: ['3-seater fabric sofa', '3+2 seater, premium fabric', 'Custom L-shaped sofa, velvet or boucle'] },
+    dining: { name: 'Dining table with chairs', unit: 'set', r: [28000, 48000, 95000], spec: ['4-seater, laminate top', '6-seater, veneer top, cushioned chairs', '6-seater, stone top, upholstered chairs'] },
+    lights: { name: 'Lighting', unit: 'points', r: [500, 900, 1800], spec: ['LED panels and downlights', 'Cove, profile lights and spotlights', 'COB spots, pendants and dimmers'] }
   },
   rateGroups: [
-    ['Kitchen', ['kit_cab', 'kit_top', 'kit_hw', 'kit_dado']],
-    ['Storage and furniture', ['wardrobe', 'tv', 'crockery', 'shoe', 'bed_k', 'bed_q', 'bed_s', 'side', 'dresser', 'study', 'pooja']],
-    ['Ceiling, walls and lighting', ['ceiling', 'accent', 'wallpaper', 'lights', 'paint']]
+    ['In every package', ['kit_cab', 'kit_top', 'kit_hw', 'kit_dado', 'tv', 'wardrobe', 'bed_k', 'bed_q', 'ceiling']],
+    ['Extras', ['sofa', 'dining', 'lights']]
   ],
-  /* Standard layout per BHK: [item, qty for 1 / 2 / 3 / 3+ BHK, needs requirement, scales with carpet area] */
+  /* Rooms the customer chooses a package for, one by one.
+     Each line: [item, qty for 1 / 2 / 3 / 3+ BHK, extra it belongs to (or null), 1 = scales with carpet area].
+     min: smallest home that has this room (1 = 2 BHK, 2 = 3 BHK, 3 = 3+ BHK). */
   rooms: [
-    { key: 'foyer', name: 'Foyer', lines: [['shoe', [10, 12, 15, 18]], ['lights', [2, 2, 2, 3]]] },
-    { key: 'living', name: 'Living and dining', lines: [['tv', [28, 32, 36, 42]], ['crockery', [14, 18, 22, 26], 'crockery'], ['ceiling', [120, 190, 240, 300], null, 1], ['accent', [40, 48, 56, 64], 'accent'], ['lights', [8, 10, 12, 14]]] },
-    { key: 'kitchen', name: 'Kitchen', lines: [['kit_cab', [65, 80, 95, 110]], ['kit_top', [10, 12, 14, 16]], ['kit_hw', [1, 1, 1, 1]], ['kit_dado', [30, 36, 42, 48]], ['lights', [3, 4, 4, 5]]] },
-    { key: 'master', name: 'Master bedroom', lines: [['wardrobe', [49, 56, 63, 70]], ['bed_k', [1, 1, 1, 1]], ['side', [2, 2, 2, 2]], ['dresser', [1, 1, 1, 1]], ['study', [1, 0, 0, 0], 'study'], ['ceiling', [90, 120, 140, 170], null, 1], ['accent', [36, 40, 44, 48], 'accent'], ['wallpaper', [3, 3, 3, 3], 'wallpaper'], ['lights', [5, 6, 6, 7]]] },
-    { key: 'bed2', name: 'Bedroom 2', min: 1, lines: [['wardrobe', [0, 42, 49, 49]], ['bed_q', [0, 1, 1, 1]], ['side', [0, 1, 1, 2]], ['study', [0, 1, 0, 0], 'study'], ['ceiling', [0, 100, 120, 140], null, 1], ['wallpaper', [0, 2, 2, 2], 'wallpaper'], ['lights', [0, 4, 5, 5]]] },
-    { key: 'kids', name: 'Kids bedroom', min: 2, lines: [['wardrobe', [0, 0, 42, 42]], ['bed_s', [0, 0, 1, 1]], ['study', [0, 0, 1, 1], 'study'], ['ceiling', [0, 0, 110, 120], null, 1], ['wallpaper', [0, 0, 2, 2], 'wallpaper'], ['lights', [0, 0, 4, 4]]] },
-    { key: 'guest', name: 'Guest bedroom', min: 3, lines: [['wardrobe', [0, 0, 0, 42]], ['bed_q', [0, 0, 0, 1]], ['side', [0, 0, 0, 1]], ['ceiling', [0, 0, 0, 120], null, 1], ['lights', [0, 0, 0, 4]]] },
-    { key: 'pooja', name: 'Pooja', req: 'pooja', lines: [['pooja', [1, 1, 1, 1]], ['lights', [1, 1, 1, 1]]] },
-    { key: 'whole', name: 'Whole home', lines: [['paint', 'area']] }
+    { key: 'living', name: 'Living room', lines: [['tv', [28, 32, 36, 42]], ['ceiling', [110, 150, 190, 240], null, 1], ['sofa', [1, 1, 1, 1], 'sofa'], ['lights', [6, 8, 9, 10], 'lighting']] },
+    { key: 'dining', name: 'Dining area', lines: [['ceiling', [50, 70, 90, 110], null, 1], ['dining', [1, 1, 1, 1], 'dining'], ['lights', [2, 3, 3, 4], 'lighting']] },
+    { key: 'kitchen', name: 'Modular kitchen', lines: [['kit_cab', [65, 80, 95, 110]], ['kit_top', [10, 12, 14, 16]], ['kit_hw', [1, 1, 1, 1]], ['kit_dado', [30, 36, 42, 48]], ['lights', [3, 4, 4, 5], 'lighting']] },
+    { key: 'master', name: 'Master bedroom', lines: [['wardrobe', [49, 56, 63, 70]], ['bed_k', [1, 1, 1, 1]], ['ceiling', [90, 120, 140, 170], null, 1], ['lights', [5, 6, 6, 7], 'lighting']] },
+    { key: 'bed2', name: 'Bedroom 2', min: 1, lines: [['wardrobe', [0, 42, 49, 49]], ['bed_q', [0, 1, 1, 1]], ['ceiling', [0, 100, 120, 140], null, 1], ['lights', [0, 4, 5, 5], 'lighting']] },
+    { key: 'bed3', name: 'Bedroom 3', min: 2, lines: [['wardrobe', [0, 0, 42, 42]], ['bed_q', [0, 0, 1, 1]], ['ceiling', [0, 0, 110, 120], null, 1], ['lights', [0, 0, 4, 4], 'lighting']] },
+    { key: 'bed4', name: 'Bedroom 4', min: 3, lines: [['wardrobe', [0, 0, 0, 42]], ['bed_q', [0, 0, 0, 1]], ['ceiling', [0, 0, 0, 110], null, 1], ['lights', [0, 0, 0, 4], 'lighting']] }
   ],
-  reqs: [
-    { key: 'crockery', name: 'Crockery unit', img: 'k-units', where: 'Living and dining' },
-    { key: 'pooja', name: 'Pooja unit', img: 'x-pooja', where: 'Pooja corner' },
-    { key: 'accent', name: 'Accent walls', img: 'x-wallpaint', where: 'Living and master bedroom' },
-    { key: 'wallpaper', name: 'Wallpaper', img: 'x-wallpaper', where: 'Bedrooms' },
-    { key: 'study', name: 'Study table', img: 'c-studytable', where: '' }
+  /* Extras the customer can add. Each is priced in the package chosen for that room. */
+  extras: [
+    { key: 'sofa', name: 'Sofa', img: 'l-lounge', where: 'Living room' },
+    { key: 'dining', name: 'Dining table', img: 'l-openplan', where: 'Dining area' },
+    { key: 'lighting', name: 'Lighting', img: 'inc-lighting', where: 'Every room' }
   ],
+  defaultExtras: { sofa: false, dining: false, lighting: false },
+  /* Shown as "Included in every package" */
   included: [
-    { img: 'k-kitchen', name: 'Modular kitchen' }, { img: 'l-tv', name: 'TV unit' }, { img: 'x-ceiling', name: 'False ceiling' },
-    { img: 'x-lights', name: 'Lights' }, { img: 'x-foyer', name: 'Foyer unit' }, { img: 'c-kidsroom', name: 'Kids bedroom', min: 2 }
+    { img: 'inc-kitchen', name: 'Modular kitchen' }, { img: 'inc-tv', name: 'TV unit' }, { img: 'inc-wardrobe', name: 'Wardrobe' },
+    { img: 'inc-bed', name: 'Beds' }, { img: 'inc-ceiling', name: 'False ceiling' }
   ],
-  defaultReq: { crockery: true, pooja: true, accent: true, wallpaper: false, study: true },
   family: ['Couple', 'Kids', 'Parents', 'Pets', 'Work from home'],
   priorities: ['Maximum storage', 'Moisture-proof for monsoon', 'Easy to clean', 'Child-safe edges', 'Vastu-friendly', 'Smart lighting'],
   purpose: ['Move in', 'Rent out', 'Renovate'],
@@ -313,5 +307,5 @@ window.IC_CATALOG = {
   localities: ['Kokar', 'Morabadi', 'Bariatu', 'Lalpur', 'Harmu', 'Doranda', 'Kanke Road', 'Ashok Nagar', 'Hinoo', 'Argora', 'Other'],
   statuses: ['New lead', 'Mood board shared', 'Site visit', 'Quote sent', 'Booked'],
   pay: [[10, 'Booking'], [50, 'Design sign-off, production starts'], [35, 'Before material dispatch'], [5, 'Handover']],
-  notIncluded: ['Civil, plumbing and tiling work', 'Appliances such as chimney, hob and fridge', 'Loose furniture such as sofa and dining table', 'Flooring shown in 3D is for visualising only', 'Electrical rewiring beyond the light points listed']
+  notIncluded: ['Civil, plumbing and tiling work', 'Appliances such as chimney, hob and fridge', 'Loose furniture and decor not listed in your estimate', 'Flooring shown in 3D is for visualising only', 'Electrical work and lights, unless you add Lighting']
 };
