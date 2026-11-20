@@ -111,11 +111,12 @@
   const boardsOf = t => Object.keys(BOARDS).filter(k => BOARDS[k].tier === t);
 
   /* ---------------- the customer's choices (kept on this device) ---------------- */
-  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board'];
+  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board', 'boardPicked'];
   const DEFAULT_BOARD = BOARDS.n1 ? 'n1' : Object.keys(BOARDS)[0];
   function normalize(d) {
     const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', locality: 'Kokar', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], extras: {}, roomTier: {}, priorities: [], tier: 's', board: DEFAULT_BOARD }, d || {});
     c.extras = Object.assign({}, CAT.defaultExtras, c.extras || {});
+    c.boardPicked = c.boardPicked === true;
     if (!BOARDS[c.board]) c.board = DEFAULT_BOARD;
     if (TK.indexOf(c.tier) < 0) c.tier = 's';
     const rt = c.roomTier || {}; c.roomTier = {};
@@ -242,7 +243,7 @@
       '</div></div>';
   }
   function boardCard(id, c) {
-    const B = BOARDS[id], sel = c.board === id;
+    const B = BOARDS[id], sel = c.boardPicked && c.board === id;
     return '<div class="board' + (sel ? ' is-sel' : '') + '">' +
       '<a class="mbc-link" href="#board-' + id + '" aria-label="Open the ' + esc(B.name) + ' mood board">' + collageHTML(id) + '</a>' +
       '<div class="bmeta"><div class="brow"><h4>' + esc(B.name) + '</h4>' + swatchesHTML(B) + '</div><p class="bnote">' + esc(B.note) + '</p>' +
@@ -344,7 +345,9 @@
     return '<div class="sum">' +
       '<p class="gt"><span>Your home</span><span class="badge ok">Kept on this device</span></p>' +
       '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p></div>' +
-      '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>' +
+      (c.boardPicked
+        ? '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>'
+        : '<div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '</div>') +
       '<div class="stot"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>Incl. GST · about ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
       '<div class="bars" role="group" aria-label="Switch package">' + TK.map((t, i) => '<button type="button" class="bar' + (u === t ? ' on' : '') + '" data-act="qtier" data-v="' + t + '"><span class="bl">' + TIERS[t].name + '</span><span class="bt"><span style="width:' + (totals[i] / max * 100).toFixed(1) + '%"></span></span><span class="bv">' + fmtL(totals[i]) + '</span></button>').join('') + '</div>' +
       '<button type="button" class="btn full" data-act="next">' + NEXT[state.step] + '</button>' +
@@ -354,7 +357,7 @@
     const c = cur(), B = BOARDS[c.board], el = $('#mbar');
     if (state.view !== 'studio') { el.innerHTML = ''; return; }
     const u = uniformTier(c);
-    el.innerHTML = '<div><span class="mb-t">' + (u ? TIERS[u].name : 'Mixed') + ' · ' + esc(B.name) + '</span><b>' + fmtINR(calc(c).total) + '</b></div><button type="button" class="btn" data-act="next"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'Saving…' : NEXT_SHORT[state.step]) + '</button>';
+    el.innerHTML = '<div><span class="mb-t">' + (u ? TIERS[u].name : 'Mixed') + (c.boardPicked ? ' · ' + esc(B.name) : '') + '</span><b>' + fmtINR(calc(c).total) + '</b></div><button type="button" class="btn" data-act="next"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'Saving…' : NEXT_SHORT[state.step]) + '</button>';
   }
   function renderStudio() {
     const c = cur();
@@ -808,7 +811,7 @@ function json_(o) {
   }
   function setTier(c, t) { c.tier = t; ROOMS.forEach(R => { c.roomTier[R.key] = t; }); state.mtier = t; }
   function pickBoard(c, id) {
-    if (c.board !== id) { c.board = id; toast(BOARDS[id].name + ' selected'); }
+    if (c.board !== id || !c.boardPicked) { c.board = id; c.boardPicked = true; toast(BOARDS[id].name + ' selected'); }
     persist();
   }
 
