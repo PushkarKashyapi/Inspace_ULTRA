@@ -1,26 +1,36 @@
 /* Prices for the /estimate page come from the Design Studio's own price list
-   (public/studio/studio/catalog.js), so the website and the studio always agree. */
+   (public/studio/studio/catalog.js) and the Google price sheet, so the website and the studio always agree. */
 import { useEffect, useState } from "react";
 
-const CATALOG_SRC = "/studio/studio/catalog.js";
+const SCRIPTS = ["/studio/studio/config.js", "/studio/studio/catalog.js", "/studio/studio/prices.js"];
 let loading = null;
 
+function addScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("Could not load " + src));
+    document.head.appendChild(s);
+  });
+}
+
+/* Loads the studio's settings, price list and the Google Sheet prices, in that order. */
 function loadCatalog() {
-  if (window.IC_CATALOG) return Promise.resolve(window.IC_CATALOG);
   if (!loading) {
-    loading = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = CATALOG_SRC;
-      s.onload = () => (window.IC_CATALOG ? resolve(window.IC_CATALOG) : reject(new Error("No catalog")));
-      s.onerror = () => { loading = null; reject(new Error("Could not load " + CATALOG_SRC)); };
-      document.head.appendChild(s);
-    });
+    loading = SCRIPTS.reduce((p, src) => p.then(() => addScript(src)), Promise.resolve())
+      .then(() => (window.IC_PRICES ? window.IC_PRICES.ready : null))
+      .then(() => {
+        if (!window.IC_CATALOG) throw new Error("No catalog");
+        return window.IC_CATALOG;
+      })
+      .catch((e) => { loading = null; throw e; });
   }
   return loading;
 }
 
 export function useCatalog() {
-  const [cat, setCat] = useState(window.IC_CATALOG || null);
+  const [cat, setCat] = useState(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (cat) return;

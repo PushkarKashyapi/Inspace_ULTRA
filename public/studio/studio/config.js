@@ -15,8 +15,7 @@ window.IC_CONFIG = {
   staffCodes: ['IC101', 'IC202', 'IC303', 'IC404', 'IC505', 'IC606'],
   // The InspaceCraft office (Ekatvam Heights, Kokar). "Use my location" measures the distance from here.
   office: { lat: 23.3712, lng: 85.3478 },
-  // Offers page: link to your Google Sheet of offers (columns: Name, Description, Old price, Offer price).
-  // Share the sheet as "Anyone with the link can view" and paste its link here. Row 1 = first offer, and so on.
-  // Leave empty to use the offers in studio/catalog.js.
-  offersSheet: ''
+  // Price sheet: the Google Sheet with every price on the site (tabs: Rates, Settings, Offers).
+  // Share it as "Anyone with the link can view". Leave empty to use the prices in studio/catalog.js.
+  priceSheet: 'https://docs.google.com/spreadsheets/d/1U-q_Ro4922RSBasLMlm5auXSd-djCcCBUun9MPidVw8/edit?usp=sharing'
 };

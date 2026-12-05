@@ -17,6 +17,8 @@
   const BHK = CAT.bhk, STD_AREA = CAT.stdArea, TK = ['b', 's', 'p'], TIERS = CAT.tiers, MATERIALS = CAT.materials;
   const BOARDS = CAT.boards, ITEMS = CAT.items, ROOMS = CAT.rooms, ALT = CAT.alt;
   const SET = { gst: CAT.gst, fee: CAT.fee };
+  const PRICES = Object.assign({ ready: Promise.resolve(), status: { source: 'built-in', offers: 0 } }, window.IC_PRICES || {});
+  PRICES.sheet = !!(CFG.priceSheet || CFG.offersSheet);
   const STEPS = [['Client info', 'Info'], ['Package room by room', 'Package'], ['Mood board', 'Look'], ['Your estimate', 'Estimate'], ['Materials and services', 'Materials']];
   const NEXT = { 1: 'Next: choose packages', 2: 'Next: pick a mood board', 3: 'See my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF', 5: 'Save PDF' };
@@ -661,79 +663,15 @@
   }
 
   /* ---------------- page: offers ---------------- */
-  /* Offers: the number of offers and their photos are fixed (studio/catalog.js).
-     Name, description and prices can come from a Google Sheet (studio/config.js offersSheet):
-     row 1 of the sheet is the first offer, row 2 the second, and so on. */
-  const offerSheet = { rows: null, loading: false, failed: false };
-  function sheetCsvUrl(u) {
-    u = String(u || '').trim();
-    if (!u) return '';
-    if (/output=csv|tqx=out:csv/.test(u)) return u;
-    const m = u.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
-    if (m && u.indexOf('/d/e/') < 0) { const g = u.match(/[#&?]gid=(\d+)/); return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/gviz/tq?tqx=out:csv' + (g ? '&gid=' + g[1] : ''); }
-    if (/\/pubhtml/.test(u)) return u.replace('/pubhtml', '/pub').replace(/[?&]output=[^&]*/, '') + (u.indexOf('?') >= 0 ? '&' : '?') + 'output=csv';
-    return u;
-  }
-  function parseCsv(text) {
-    const rows = []; let row = [], cell = '', q = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
-      else if (ch === '"') q = true;
-      else if (ch === ',') { row.push(cell); cell = ''; }
-      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-      else cell += ch;
-    }
-    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-    while (rows.length && !rows[rows.length - 1].some(c => String(c).trim() !== '')) rows.pop();   /* an empty row in the middle keeps its place */
-    return rows;
-  }
-  function readOfferRows(rows) {
-    if (!rows.length) return [];
-    const head = rows[0].map(h => String(h).trim().toLowerCase());
-    const find = test => head.findIndex(test);
-    const col = {
-      title: find(h => /name|title/.test(h)),
-      note: find(h => /desc|detail/.test(h)),
-      was: find(h => /old|was|mrp|regular|original/.test(h)),
-      now: find(h => /price|amount|now|new/.test(h) && !/old|was|mrp|regular|original/.test(h))
-    };
-    const hasHeader = col.title >= 0 || col.now >= 0;
-    if (!hasHeader) Object.assign(col, { title: 0, note: 1, was: 2, now: 3 });
-    const num = v => { const n = Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n) : 0; };
-    return rows.slice(hasHeader ? 1 : 0).map(r => ({
-      title: col.title >= 0 ? String(r[col.title] || '').trim() : '',
-      note: col.note >= 0 ? String(r[col.note] || '').trim() : '',
-      was: col.was >= 0 ? num(r[col.was]) : 0,
-      now: col.now >= 0 ? num(r[col.now]) : 0
-    }));
-  }
-  function loadOfferSheet() {
-    const url = sheetCsvUrl(CFG.offersSheet);
-    if (!url || offerSheet.loading || offerSheet.rows) return;
-    offerSheet.loading = true;
-    fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(t => { if (/^\s*</.test(t)) throw new Error('Not CSV'); offerSheet.rows = readOfferRows(parseCsv(t)); })
-      .catch(e => { offerSheet.failed = true; console.warn('Offers sheet not loaded, showing the built-in offers.', e); })
-      .finally(() => { offerSheet.loading = false; if (state.view === 'offers') render(); });
-  }
-  function offersNow() {
-    const rows = offerSheet.rows || [];
-    return CAT.offers.map((o, i) => {
-      const r = rows[i] || {};
-      const x = Object.assign({}, o, { title: r.title || o.title, note: r.note || o.note });
-      if (r.now) { x.now = r.now; x.was = r.was > r.now ? r.was : 0; }
-      return x;
-    });
-  }
+  /* Offers: the number of offers and their photos are fixed (studio/catalog.js);
+     names, descriptions and prices can come from the Offers tab of the price sheet (studio/prices.js). */
+  const offersNow = () => CAT.offers;
   function pageOffers() {
-    loadOfferSheet();
     const live = offersNow();
-    const fromSheet = !!offerSheet.rows;
+    const fromSheet = PRICES.status.offers > 0;
     return '<div class="panel">' +
       '<div class="p-head"><div><p class="gt">Offers</p><h2>Discounted interiors this season</h2><p class="lead">Limited-time prices on our most popular work. Ask for any offer and a designer will call you.</p></div>' +
-      (CFG.showSetup ? '<span class="badge' + (fromSheet ? ' ok' : '') + '">' + (fromSheet ? 'Prices from your Google Sheet' : CFG.offersSheet ? (offerSheet.failed ? 'Sheet could not be read · built-in offers' : 'Loading your Google Sheet…') : 'Built-in offers · connect a sheet in studio/config.js') + '</span>' : '') + '</div>' +
+      (CFG.showSetup ? '<span class="badge' + (fromSheet ? ' ok' : '') + '">' + (fromSheet ? 'Offers from your price sheet' : PRICES.sheet ? 'Price sheet not read · built-in offers' : 'Built-in offers · connect the price sheet in studio/config.js') + '</span>' : '') + '</div>' +
       '<div class="offers">' + live.map(o => {
         const off = o.was > o.now ? Math.round((1 - o.now / o.was) * 100) : 0;
         return '<article class="offer"><div class="of-img"><img src="' + IMG(o.img) + '" alt="">' + (off ? '<span class="of-tag">' + off + '% off</span>' : '') + '</div>' +
@@ -1043,6 +981,7 @@ function json_(o) {
       ['Copy the link', 'Copy the Web app URL that ends in /exec.'],
       ['Paste it', 'Put it in studio/config.js as submitUrl. Every saved PDF then adds a row and saves the PDF in Drive.'],
       ['Floor plans', 'Floor plans go to the shared Drive folder set in FLOORPLAN_FOLDER_ID, named Client name - phone - Floor plan - date. The Google account that deploys the script needs edit access to that folder.'],
+      ['Prices', 'Every price on the site comes from the price sheet in studio/config.js (priceSheet): tab Rates (by Code, for Essential, Comfort and Luxury), tab Settings (GST % and design fee %), tab Offers (row 1 = first offer). Keep the tab names and the Code column as they are. Blank cells keep the built-in price.'],
       ['3D requests', 'These go to requestApi in studio/config.js, your existing lead backend. Its /lead route receives name, contact, city plus room, package, look and prompt.']
     ];
     return '<div class="panel"><div class="p-head"><div><p class="gt">For the InspaceCraft team</p><h2>Studio setup</h2><p class="lead">PDF estimates go to a Google Sheet. 3D design requests go to your lead backend. Offers, mood boards and room pictures are edited in studio/catalog.js.</p></div>' +
@@ -1173,6 +1112,10 @@ function json_(o) {
     if (b !== null || pm) { history.replaceState(null, '', location.pathname + location.hash); persist(); }
   })();
   state.mtier = C.tier;
-  route();
+  /* wait briefly for the price sheet so customers see the current prices first time */
+  let started = false;
+  const start = () => { if (started) return; started = true; SET.gst = CAT.gst; SET.fee = CAT.fee; route(); };
+  PRICES.ready.then(() => { if (started) { SET.gst = CAT.gst; SET.fee = CAT.fee; render(); } else start(); });
+  setTimeout(start, 3000);
   window.icStudio = { calc, cur, state, buildPdf, leadPayload, saveAuth };
 })();
