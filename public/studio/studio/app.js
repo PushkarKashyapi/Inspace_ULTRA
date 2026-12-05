@@ -451,7 +451,13 @@
     const u = uniformTier(c);
     el.innerHTML = '<div><span class="mb-t">' + (u ? TIERS[u].name : 'Mixed') + (c.boardPicked ? ' · ' + esc(B.name) : '') + '</span><b>' + fmtINR(calc(c).total) + '</b></div><button type="button" class="btn" data-act="next"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'Saving…' : NEXT_SHORT[state.step]) + '</button>';
   }
+  function navCurrent(v) {
+    v = v || state.view;
+    const cur = v === 'board' || v === 'gate' ? 'studio' : v === 'studio' && state.step === 5 ? 'materials' : v;
+    $$('[data-nav]').forEach(a => a.setAttribute('aria-current', String(a.dataset.nav === cur)));
+  }
   function renderStudio() {
+    navCurrent();
     const c = cur();
     $('#steps').innerHTML = STEPS.map(([l, s], i) => {
       const n = i + 1, done = n < state.step;
@@ -580,7 +586,7 @@
       saveAuth({ mode: 'staff', code });
       toast('Demo mode started');
     }
-    state.step = 1; persist(); render(); window.scrollTo(0, 0);
+    state.step = state.pendingStep || 1; state.pendingStep = 0; persist(); render(); window.scrollTo(0, 0);
   }
 
   /* ---------------- page: 3D design request ---------------- */
@@ -994,7 +1000,7 @@ function json_(o) {
     document.body.classList.toggle('on-studio', !page);
     $('#v-studio').hidden = page;
     $('#v-page').hidden = !page;
-    $$('[data-nav]').forEach(a => a.setAttribute('aria-current', String(a.dataset.nav === (v === 'board' || v === 'gate' ? 'studio' : v))));
+    navCurrent(v);
     if (!page) { renderStudio(); return; }
     const html = v === 'gate' ? pageGate() : v === 'board' ? pageBoard(state.board) : v === 'request' ? pageRequest() : v === 'offers' ? pageOffers() : pageSetup();
     $('#page').innerHTML = html;
@@ -1003,6 +1009,7 @@ function json_(o) {
   }
   function route() {
     const r = parseHash(); state.view = r.view; state.board = r.board || null;
+    if (r.step && !state.auth) state.pendingStep = r.step;
     if (r.step) { state.step = r.step; history.replaceState(null, '', location.pathname + location.search); }
     render(); playEnter(state.view === 'studio' && state.auth ? '#stepbody' : '#page'); window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -1026,6 +1033,8 @@ function json_(o) {
 
   /* ---------------- events ---------------- */
   document.addEventListener('click', e => {
+    const nav = e.target.closest('a[data-nav="studio"]');
+    if (nav) { e.preventDefault(); goStep(state.view === 'studio' && state.step === 5 ? EST : state.step); return; }
     const a = e.target.closest('[data-act]');
     if (!a) return;
     const act = a.dataset.act, v = a.dataset.v, c = cur();
