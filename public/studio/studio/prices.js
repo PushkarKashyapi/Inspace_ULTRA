@@ -4,6 +4,7 @@
      Rates     Code | Item | Unit | Essential | Comfort | Luxury     (matched by Code)
      Settings  Setting | Value                                     (GST %, design fee %)
      Offers    Name | Description | Old price | Offer price        (row 1 = first offer)
+     Staff     Employee | Code                                     (employee codes for demo mode)
    Anything missing or unreadable keeps its built-in value, so the site never breaks.
    Used by the Design Studio and by the website's /estimate page. */
 (() => {
@@ -62,6 +63,14 @@
       else if (/fee|design|management/.test(k)) { CAT.fee = v; status.settings++; }
     });
   }
+  /* the Staff tab replaces the employee codes in studio/config.js: add a row to add a code, delete it to remove one */
+  function applyStaff(rows) {
+    if (!rows.length) return;
+    const h = rows[0].map(low), code = h.findIndex(x => /code|password/.test(x));
+    if (code < 0 || !h.some(x => /employee|staff/.test(x)) || h.some(x => /essential|comfort|luxury/.test(x))) { status.errors.push('Staff: needs Employee and Code columns'); return; }
+    CFG.staffCodes = rows.slice(1).map(r => String(r[code] || '').trim().toUpperCase()).filter(Boolean);
+    status.staff = CFG.staffCodes.length; status.staffFromSheet = true;
+  }
   function applyOffers(rows) {
     if (!rows.length) return;
     const h = rows[0].map(low), at = re => h.findIndex(re);
@@ -86,7 +95,8 @@
   const ready = !id || !CAT ? Promise.resolve(status) : Promise.all([
     fetchTab(id, 'Rates').then(applyRates),
     fetchTab(id, 'Settings').then(applySettings),
-    fetchTab(id, 'Offers').then(applyOffers)
+    fetchTab(id, 'Offers').then(applyOffers),
+    fetchTab(id, 'Staff').then(applyStaff)
   ].map(p => p.catch(e => { status.errors.push(String(e.message || e)); })))
     .then(() => { if (status.rates || status.offers || status.settings) status.source = 'sheet'; if (status.errors.length) console.warn('Price sheet:', status.errors.join(' | ')); return status; });
 

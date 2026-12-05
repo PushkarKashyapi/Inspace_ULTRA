@@ -143,7 +143,10 @@
   const state = { view: 'studio', step: 1, mtier: 's', quoteNo: newQuoteNo(), sending: false, status: '', result: null, lastSentKey: '', confirmReset: false, restored: false, board: null, roomKey: 'living', guideKey: 'kitchen', req: { name: '', mobile: '', city: 'Ranchi', room: CAT.requestRooms[0], tier: 's', board: '', prompt: '' }, reqSending: false, reqResult: null, auth: null, gateTab: 'client', gps: '', fpBusy: false };
   /* who is using the studio: a client (name and mobile, no OTP) or an employee showing it to a client (demo code) */
   const AUTH_KEY = 'inspacecraft-studio-auth';
-  const staffCodes = (CFG.staffCodes || []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
+  /* employee codes: the Staff tab of the price sheet if it was read, otherwise studio/config.js */
+  let staffCodes = [];
+  const readStaffCodes = () => { staffCodes = ((window.IC_CONFIG || {}).staffCodes || CFG.staffCodes || []).map(x => String(x).trim().toUpperCase()).filter(Boolean); };
+  readStaffCodes();
   /* a client stays signed in on this device; an employee code is asked again every time the studio is opened (kept only for this tab) */
   function loadAuth() {
     try {
@@ -1103,7 +1106,6 @@ function json_(o) {
   if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
   const setupLink = $('#setup-link'); if (setupLink) setupLink.hidden = !CFG.showSetup;
   loadLocal();
-  loadAuth();
   /* the website's estimate page links here with ?bhk=1&purpose=Move In to carry over the choice */
   (() => {
     const q = new URLSearchParams(location.search), b = q.get('bhk'), p = (q.get('purpose') || '').toLowerCase();
@@ -1114,8 +1116,13 @@ function json_(o) {
   state.mtier = C.tier;
   /* wait briefly for the price sheet so customers see the current prices first time */
   let started = false;
-  const start = () => { if (started) return; started = true; SET.gst = CAT.gst; SET.fee = CAT.fee; route(); };
-  PRICES.ready.then(() => { if (started) { SET.gst = CAT.gst; SET.fee = CAT.fee; render(); } else start(); });
+  const start = () => { if (started) return; started = true; SET.gst = CAT.gst; SET.fee = CAT.fee; readStaffCodes(); loadAuth(); route(); };
+  PRICES.ready.then(() => {
+    if (!started) return start();
+    SET.gst = CAT.gst; SET.fee = CAT.fee; readStaffCodes();
+    /* an employee code removed from the sheet stops working straight away */
+    if (isStaff() && staffCodes.indexOf(state.auth.code) < 0) { state.gateTab = 'staff'; saveAuth(null); goView('studio'); } else render();
+  });
   setTimeout(start, 3000);
   window.icStudio = { calc, cur, state, buildPdf, leadPayload, saveAuth };
 })();

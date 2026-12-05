@@ -10,9 +10,10 @@ window.IC_CONFIG = {
   showRates: true,            // show item rates in the estimate and PDF (amounts are always shown)
   whatsapp: '919031800901',   // number for the "Chat on WhatsApp" link, with country code, no +
   showSetup: true,            // shows the admin setup guide link in the footer; set to false on the live website
-  // Employee codes for showing the studio to a client (demo mode). Change them any time.
-  // They are visible to anyone who reads the page source, so treat them as a convenience, not as security.
-  staffCodes: ['IC101', 'IC202', 'IC303', 'IC404', 'IC505', 'IC606'],
+  // Employee codes for showing the studio to a client (demo mode) are kept in the Staff tab of the
+  // price sheet (columns Employee | Code): add, delete or change them there. Codes listed here are used
+  // only if the sheet has no Staff tab. Treat the codes as a convenience, not as security.
+  staffCodes: [],
   // The InspaceCraft office (Ekatvam Heights, Kokar). "Use my location" measures the distance from here.
   office: { lat: 23.3712, lng: 85.3478 },
   // Price sheet: the Google Sheet with every price on the site (tabs: Rates, Settings, Offers).
