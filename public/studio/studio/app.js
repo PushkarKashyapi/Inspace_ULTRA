@@ -17,7 +17,7 @@
   const BHK = CAT.bhk, STD_AREA = CAT.stdArea, TK = ['b', 's', 'p'], TIERS = CAT.tiers, MATERIALS = CAT.materials;
   const BOARDS = CAT.boards, ITEMS = CAT.items, ROOMS = CAT.rooms, ALT = CAT.alt;
   const SET = { gst: CAT.gst, fee: CAT.fee };
-  const STEPS = [['Client info', 'Info'], ['Package room by room', 'Package'], ['Mood board', 'Look'], ['Your estimate', 'Estimate'], ['Know your materials and services', 'Materials']];
+  const STEPS = [['Client info', 'Info'], ['Package room by room', 'Package'], ['Mood board', 'Look'], ['Your estimate', 'Estimate'], ['Materials and services', 'Materials']];
   const NEXT = { 1: 'Next: choose packages', 2: 'Next: pick a mood board', 3: 'See my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF', 5: 'Save PDF' };
   const LAST = 5, EST = 4;
@@ -211,11 +211,11 @@
       lf('mobile', 'Mobile number' + (staff ? ' (optional)' : ''), 'tel', 'tel', c.mobile, '10-digit mobile', 'tel') +
       lf('email', 'Email (optional)', 'email', 'email', c.email, 'name@example.com', 'email') +
       '</div>' +
-      '<div class="fgrid three">' +
+      '<div class="fgrid">' +
       lf('society', 'Society or building (optional)', 'text', 'address-line1', c.society, 'Building and tower') +
       '<div class="field"><label for="l-callTime">Best time to call</label>' + selectHTML('l-callTime', CALL_TIMES, c.callTime, 'data-lf="callTime"') + '</div>' +
-      '<div class="field"><label for="l-message">Anything else? (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: a study corner in the living room">' + esc(c.message) + '</textarea></div>' +
       '</div>' +
+      '<div class="field"><label for="l-message">Anything else? (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: a study corner in the living room">' + esc(c.message) + '</textarea></div>' +
       '<label class="chk"><input type="checkbox" data-act="firsthome"' + (c.firstHome ? ' checked' : '') + '><span>Is this your first home?</span></label>' +
       '<div class="field"><span class="lbl">How far is your home from our office in Kokar?</span><div class="seg">' + CAT.distances.map(x => '<button type="button" class="opt" data-act="dist" data-v="' + esc(x) + '" aria-pressed="' + (c.distance === x) + '">' + esc(x) + '</button>').join('') +
       '<button type="button" class="opt gps" data-act="gps"' + (state.gps === 'busy' ? ' disabled' : '') + '>' + (state.gps === 'busy' ? 'Finding you…' : '◎ Use my location') + '</button></div>' +
@@ -408,7 +408,7 @@
       '<div class="q-parties">' +
       '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
       '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p></div>' +
-      '<div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="gt">Your look</p><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div>' +
+      '<div><p class="gt">Your look</p><div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div></div>' +
       '</div>' +
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
       '<div><span>Subtotal</span><b>' + fmtINR(q.subtotal) + '</b></div><div><span>GST ' + SET.gst + '%</span><b>' + fmtINR(q.gst) + '</b></div><div><span>Ready in</span><b>' + T.days + ' days</b></div></div>' +
@@ -1004,15 +1004,18 @@ function json_(o) {
   function route() {
     const r = parseHash(); state.view = r.view; state.board = r.board || null;
     if (r.step) { state.step = r.step; history.replaceState(null, '', location.pathname + location.search); }
-    render(); window.scrollTo(0, 0);
+    render(); playEnter(state.view === 'studio' && state.auth ? '#stepbody' : '#page'); window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function goView(v) { const h = v === 'studio' ? '' : '#' + v; if (location.hash !== h && !(v === 'studio' && !location.hash)) location.hash = h; else route(); }
-  function scrollStudio() { const el = $('#v-studio'); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); }
+  function scrollStudio() { const el = $('#v-studio'); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  /* a short fade when a new step or page opens (not on every small change) */
+  let enterTimer = 0;
+  function playEnter(sel) { const el = $(sel); if (!el) return; el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); clearTimeout(enterTimer); enterTimer = setTimeout(() => el.classList.remove('enter'), 400); }
   function goStep(s) {
     if (state.view === 'studio' && state.auth && state.step === 1 && s > 1 && !validateClient()) return;
     state.step = s; state.restored = false; state.confirmReset = false;
     if (state.view !== 'studio') { history.pushState(null, '', location.pathname + location.search); state.view = 'studio'; render(); window.scrollTo(0, 0); }
-    else { renderStudio(); scrollStudio(); }
+    else { renderStudio(); playEnter('#stepbody'); scrollStudio(); }
     persist();
   }
   function setTier(c, t) { c.tier = t; ROOMS.forEach(R => { c.roomTier[R.key] = t; }); state.mtier = t; }
