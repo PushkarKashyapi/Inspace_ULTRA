@@ -197,6 +197,11 @@
       lf('mobile', 'Mobile number' + (staff ? ' (optional)' : ''), 'tel', 'tel', c.mobile, '10-digit mobile', 'tel') +
       lf('email', 'Email (optional)', 'email', 'email', c.email, 'name@example.com', 'email') +
       '</div>' +
+      '<div class="fgrid three">' +
+      lf('society', 'Society or building (optional)', 'text', 'address-line1', c.society, 'Building and tower') +
+      '<div class="field"><label for="l-callTime">Best time to call</label>' + selectHTML('l-callTime', CALL_TIMES, c.callTime, 'data-lf="callTime"') + '</div>' +
+      '<div class="field"><label for="l-message">Anything else? (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: a study corner in the living room">' + esc(c.message) + '</textarea></div>' +
+      '</div>' +
       '<label class="chk"><input type="checkbox" data-act="firsthome"' + (c.firstHome ? ' checked' : '') + '><span>Is this your first home?</span></label>' +
       '<div class="field"><span class="lbl">How far is your home from our office in Kokar?</span><div class="seg">' + CAT.distances.map(x => '<button type="button" class="opt" data-act="dist" data-v="' + esc(x) + '" aria-pressed="' + (c.distance === x) + '">' + esc(x) + '</button>').join('') +
       '<button type="button" class="opt gps" data-act="gps"' + (state.gps === 'busy' ? ' disabled' : '') + '>' + (state.gps === 'busy' ? 'Finding you…' : '◎ Use my location') + '</button></div>' +
@@ -367,15 +372,7 @@
     return '<section class="lead-box" id="lead" aria-labelledby="lead-h">' +
       '<div class="lead-head"><p class="gt">Estimate ' + esc(state.quoteNo) + '</p><h3 id="lead-h">Save your estimate as a PDF</h3><p class="lead">The PDF has your package, look, colours and the full estimate.' + (sendOn() ? ' A copy goes to InspaceCraft so a designer can call you with a free site visit.' : '') + '</p></div>' +
       '<form id="f-lead" class="stack" novalidate>' +
-      '<div class="fgrid">' +
-      lf('name', 'Full name', 'text', 'name', c.name, 'Your name') +
-      lf('mobile', 'Mobile number', 'tel', 'tel', c.mobile, '10-digit mobile', 'tel') +
-      lf('email', 'Email (optional)', 'email', 'email', c.email, 'name@example.com', 'email') +
-      lf('society', 'Society or building (optional)', 'text', 'address-line1', c.society, 'Building and tower') +
-      '</div><div class="fgrid">' +
-      '<div class="field"><label for="l-callTime">Best time to call</label>' + selectHTML('l-callTime', CALL_TIMES, c.callTime, 'data-lf="callTime"') + '</div>' +
-      '<div class="field"><label for="l-message">Anything else? (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: we want a study corner in the living room">' + esc(c.message) + '</textarea></div>' +
-      '</div>' +
+      '<div class="lead-for"><span>Prepared for <b>' + esc(c.name.trim() || 'Client') + '</b>' + [c.mobile.trim(), c.email.trim()].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</span><button type="button" class="link" data-act="go" data-step="1">Edit details</button></div>' +
       '<div class="hp" aria-hidden="true"><label for="l-website">Leave this empty</label><input id="l-website" name="website" tabindex="-1" autocomplete="off"></div>' +
       '<div class="lead-act"><button type="submit" class="btn" id="pdf-btn"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? esc(state.status || 'Preparing…') : 'Save as PDF') + '</button>' + waLink() + '</div>' +
       (sendOn() ? '<p class="hint">By saving, you agree that InspaceCraft can call or message you about this estimate.</p>' : '') +
@@ -817,13 +814,14 @@
     renderMbar();
   }
   function setLeadErr(id, msg) { const e = $('#le-' + id), i = $('#l-' + id); if (e) { e.textContent = msg || ''; e.hidden = !msg; } if (i) i.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  /* contact details live on page 1; if something is missing, take the customer back there */
   function validateLead() {
-    let first = null;
-    if (C.name.trim().length < 2) { setLeadErr('name', 'Enter your name.'); first = first || 'name'; }
-    if (!validMobile(C.mobile)) { setLeadErr('mobile', 'Enter a 10-digit mobile number.'); first = first || 'mobile'; }
-    if (!validEmail(C.email.trim())) { setLeadErr('email', 'Check the email address, or leave it empty.'); first = first || 'email'; }
-    if (first) { const el = $('#l-' + first); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } return false; }
-    return true;
+    const staff = isStaff();
+    const ok = (staff || C.name.trim().length >= 2) && ((staff && !C.mobile.trim()) || validMobile(C.mobile)) && validEmail(C.email.trim());
+    if (ok) return true;
+    state.step = 1; renderStudio(); scrollStudio(); validateClient(); persist();
+    toast('Please check your details, then save your PDF');
+    return false;
   }
   async function savePdf() {
     if (state.sending) return;
@@ -838,7 +836,7 @@
       const fname = 'InspaceCraft-Estimate-' + slug(C.name) + '.pdf';
       const saved = await saveFile(fname, blob);
       let result = saved ? 'off' : 'declined';
-      if (saved && CFG.submitUrl) {
+      if (saved && CFG.submitUrl && validMobile(C.mobile)) {
         const key = leadKey();
         if (key === state.lastSentKey && !IN_CLAUDE) result = 'skip';
         else {
