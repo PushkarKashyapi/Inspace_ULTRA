@@ -1016,6 +1016,13 @@ function json_(o) {
   const setupLink = $('#setup-link'); if (setupLink) setupLink.hidden = !CFG.showSetup;
   loadLocal();
   loadAuth();
+  /* the website's estimate page links here with ?bhk=1&purpose=Move In to carry over the choice */
+  (() => {
+    const q = new URLSearchParams(location.search), b = q.get('bhk'), p = (q.get('purpose') || '').toLowerCase();
+    if (b !== null && /^[0-3]$/.test(b) && +b !== C.bhk) { C.bhk = +b; C.area = STD_AREA[C.bhk]; }
+    const pm = CAT.purpose.find(x => x.toLowerCase() === p); if (pm) C.purpose = pm;
+    if (b !== null || pm) { history.replaceState(null, '', location.pathname + location.hash); persist(); }
+  })();
   state.mtier = C.tier;
   route();
   window.icStudio = { calc, cur, state, buildPdf, leadPayload, saveAuth };

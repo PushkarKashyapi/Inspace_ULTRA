@@ -5477,3 +5477,23 @@ body{
 @media(max-width:400px){
   .studio-mobile-link{ font-size:12px; margin-right:8px; }
 }
+
+/* ==========================================
+   ESTIMATE PAGE: live prices, edit panel
+========================================== */
+.estimate-section{min-height:0;padding-bottom:40px}
+.estimate-title{margin-bottom:10px}
+.estimate-sub{text-align:center;color:#E71C24;font-weight:600;font-size:1.05rem;margin:0 0 40px}
+.estimate-info small{display:block;margin-top:6px}
+.estimate-edit{display:flex;flex-wrap:wrap;gap:28px;padding:24px 50px 30px;border-top:1px solid #eee;background:#fff;border-radius:0 0 28px 28px}
+.estimate-edit h4{margin:0 0 10px;font-size:.95rem;font-weight:600;color:#111}
+.estimate-options{display:flex;flex-wrap:wrap;gap:10px}
+.estimate-options button{border:1px solid #ddd;background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-size:.95rem;font-weight:500;cursor:pointer;transition:.2s}
+.estimate-options button:hover{border-color:#E71C24}
+.estimate-options button.selected{background:#E71C24;border-color:#E71C24;color:#fff}
+a.modify-btn{display:block;width:fit-content;margin:50px auto 0;text-decoration:none;background:#E71C24;color:#fff;padding:18px 42px;border-radius:999px;font-size:1.05rem;font-weight:600;box-shadow:0 18px 40px rgba(231,28,36,.18)}
+a.modify-btn:hover{color:#fff;background:#d7181f;transform:translateY(-3px)}
+.estimate-hint{text-align:center;color:#666;font-size:.95rem;margin:14px auto 0;max-width:560px}
+.estimate-cards .modify-row{display:none}
+.image-slider .slide-label{position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:999px}
+@media(max-width:768px){.estimate-edit{padding:20px}.estimate-sub{margin-bottom:24px}a.modify-btn{margin-top:32px;padding:15px 30px}}

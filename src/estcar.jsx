@@ -1,247 +1,95 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import "./App.css";
+import { TIER_KEYS, estimateFor, lakh, studioLink } from "./estimateData";
 
-const plans = [
-  {
-    name: "Essential Interiors",
-    subtitle: "For homes to be rented out",
-    price: "₹2.7 Lakh",
-    popular: false,
+const TIER_INFO = {
+  b: { name: "Essential Interiors", file: "essential" },
+  s: { name: "Comfort Interiors", file: "comfort" },
+  p: { name: "Luxury Interiors", file: "luxury" },
+};
+const ROOMS = ["living", "kitchen", "bedroom"];
+const ROOM_NAMES = { living: "Living room", kitchen: "Kitchen", bedroom: "Bedroom" };
 
-    images: [
-      "/hall2.png",
-      "/sts.png",
-      "/hall.png",
-    ],
-
-    breakdown: [
-      {
-        icon: "/bed53.png",
-        title: "Kitchen",
-        price: "₹1.6 Lakh",
-      },
-      {
-        icon: "/bed30.png",
-        title: "Wardrobes",
-        price: "₹0",
-      },
-      {
-        icon: "/bed36.png",
-        title: "Other",
-        price: "₹1.1 Lakh",
-      },
-    ],
-  },
-
-  {
-    name: "Comfort Interiors",
-    subtitle: "For first time homeowners",
-    price: "₹4.0 Lakh",
-    popular: true,
-
-    images: [
-      "/hall2.png",
-      "/sts.png",
-      "/hall.png",
-    ],
-
-    breakdown: [
-      {
-        icon: "/bed53.png",
-        title: "Kitchen",
-        price: "₹2.3 Lakh",
-      },
-      {
-        icon: "/bed30.png",
-        title: "Wardrobes",
-        price: "₹0",
-      },
-      {
-        icon: "/bed36.png",
-        title: "Other",
-        price: "₹1.7 Lakh",
-      },
-    ],
-  },
-
-  {
-    name: "Luxury Interiors",
-    subtitle: "Best of design and style",
-    price: "₹4.7 Lakh",
-    popular: false,
-
-    images: [
-      "/hall2.png",
-      "/sts.png",
-      "/hall.png",
-    ],
-
-    breakdown: [
-      {
-        icon: "/bed53.png",
-        title: "Kitchen",
-        price: "₹2.8 Lakh",
-      },
-      {
-        icon: "/bed30.png",
-        title: "Wardrobes",
-        price: "₹0",
-      },
-      {
-        icon: "/bed36.png",
-        title: "Other",
-        price: "₹1.9 Lakh",
-      },
-    ],
-  },
-];
-
-function EstimateCard({ plan }) {
+function EstimateCard({ tierKey, est, subtitle, popular, bhk, purpose }) {
   const [current, setCurrent] = useState(0);
+  const info = TIER_INFO[tierKey];
+  const images = ROOMS.map((r) => "/studio/img/compare/" + r + "-" + info.file + ".webp");
+  const next = () => setCurrent((p) => (p === images.length - 1 ? 0 : p + 1));
+  const prev = () => setCurrent((p) => (p === 0 ? images.length - 1 : p - 1));
 
-  const next = () => {
-    setCurrent((prev) =>
-      prev === plan.images.length - 1 ? 0 : prev + 1
-    );
-  };
-
-  const prev = () => {
-    setCurrent((prev) =>
-      prev === 0 ? plan.images.length - 1 : prev - 1
-    );
-  };
+  const breakdown = [
+    { icon: "/bed53.png", title: "Kitchen", price: est ? lakh(est.kitchen) : "…" },
+    { icon: "/bed30.png", title: "Wardrobes", price: est ? lakh(est.wardrobes) : "…" },
+    { icon: "/bed36.png", title: "Other", price: est ? lakh(est.other) : "…" },
+  ];
 
   return (
     <div className="estimate-plan">
-
       <div className="estimate-head">
-
         <div>
-
           <div className="plan-title">
-
-            <h3>{plan.name}</h3>
-
-            {plan.popular && (
-              <span className="popular-tag">
-                POPULAR
-              </span>
-            )}
-
+            <h3>{info.name}</h3>
+            {popular && <span className="popular-tag">RECOMMENDED</span>}
           </div>
-
-          <p>{plan.subtitle}</p>
-
+          <p>{subtitle}</p>
         </div>
 
         <div className="price-area">
-
-          <h2>{plan.price}</h2>
-
-          <a href="/">View details</a>
-
+          <h2>{est ? lakh(est.total) : "…"}</h2>
+          <a href={studioLink(bhk, purpose, "materials")}>View details</a>
         </div>
-
       </div>
 
       <div className="image-slider">
-
-        <button
-          className="slide-btn left"
-          onClick={prev}
-        >
-          ❮
-        </button>
-
-        <img
-          src={plan.images[current]}
-          alt={plan.name}
-        />
-
-        <button
-          className="slide-btn right"
-          onClick={next}
-        >
-          ❯
-        </button>
-
+        <button type="button" className="slide-btn left" onClick={prev} aria-label="Previous picture">❮</button>
+        <img src={images[current]} alt={ROOM_NAMES[ROOMS[current]] + " in " + info.name} loading="lazy" />
+        <span className="slide-label">{ROOM_NAMES[ROOMS[current]]}</span>
+        <button type="button" className="slide-btn right" onClick={next} aria-label="Next picture">❯</button>
       </div>
 
       <div className="estimate-footer">
-
-        {plan.breakdown.map((item, index) => (
-
-          <>
-
-            <div
-              className="estimate-feature"
-              key={item.title}
-            >
-
-              <img
-                src={item.icon}
-                alt=""
-              />
-
+        {breakdown.map((item, index) => (
+          <Fragment key={item.title}>
+            <div className="estimate-feature">
+              <img src={item.icon} alt="" />
               <div>
-
                 <span>{item.title}</span>
-
                 <strong>{item.price}</strong>
-
               </div>
-
             </div>
-
-            {index !==
-              plan.breakdown.length - 1 && (
-              <div className="plus">
-                +
-              </div>
-            )}
-
-          </>
-
+            {index !== breakdown.length - 1 && <div className="plus">+</div>}
+          </Fragment>
         ))}
-
       </div>
-
     </div>
   );
 }
 
-function EstCard() {
+function EstCard({ cat, error, bhk, purpose }) {
+  const recommended = purpose === "Rent Out" ? "b" : "s";
   return (
     <section className="estimate-cards">
-
-      <div className="modify-row">
-
-        <button className="modify-btn">
-          Modify Requirements ▶
-        </button>
-
-      </div>
+      {error && <p className="estimate-note">Prices could not load. Please refresh the page.</p>}
 
       <div className="cards-grid">
-
-        {plans.map((plan) => (
+        {TIER_KEYS.map((t) => (
           <EstimateCard
-            key={plan.name}
-            plan={plan}
+            key={t}
+            tierKey={t}
+            est={cat ? estimateFor(cat, bhk, t) : null}
+            subtitle={cat ? cat.tiers[t].tag : ""}
+            popular={t === recommended}
+            bhk={bhk}
+            purpose={purpose}
           />
         ))}
-
       </div>
 
       <p className="estimate-note">
-
-        <strong>Note:</strong> This is an approximate
-        estimate based on your selections and may
-        vary depending on dimensions, material,
-        customization and final scope of work.
-
+        <strong>Note:</strong> Prices include GST and are for a standard-size home. This is an
+        approximate estimate and may vary with dimensions, material, customization and the final
+        scope of work.
       </p>
-
     </section>
   );
 }
