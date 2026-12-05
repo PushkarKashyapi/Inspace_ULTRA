@@ -546,6 +546,9 @@
       '<div class="guide"><figure class="guide-pic"><figcaption>' + tpill(gt) + ' Your package for this room</figcaption><img src="img/' + g.img + '-' + TIERS[gt].name.toLowerCase() + '.webp" alt="' + esc(g.name + ' in the ' + TIERS[gt].name + ' package') + '" loading="lazy"></figure>' +
       guideTable(g.rows, gt) + '</div></div>' +
       '<h3 class="sec">Other key materials</h3>' + guideTable(CAT.otherMaterials, u) +
+      ((CAT.materialPrices || []).length ? '<h3 class="sec">Material price list</h3><div class="tbl-wrap"><table class="cmp brands"><thead><tr><th scope="col">Material</th><th scope="col">Price</th></tr></thead><tbody>' +
+        CAT.materialPrices.map(([n, un, p, note]) => '<tr><th scope="row">' + esc(n) + (note ? '<br><span class="hint">' + esc(note) + '</span>' : '') + '</th><td>' + fmtINR(p) + (un ? ' per ' + esc(un) : '') + '</td></tr>').join('') +
+        '</tbody></table></div><p class="hint">Indicative material rates, before labour and GST. Your final quote depends on sizes and the finish you choose.</p>' : '') +
       '<h3 class="sec">Approved brands and partners</h3><div class="tbl-wrap"><table class="cmp brands"><tbody>' + CAT.brands.map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('') + '</tbody></table></div>';
   }
   /* page: the same room in Essential, Comfort and Luxury, with photos (open to everyone) */

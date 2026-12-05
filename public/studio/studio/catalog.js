@@ -91,6 +91,8 @@ window.IC_CATALOG = {
       ['Mirror and lighting', ['Standard', 'Bevelled / LED optional', 'Designer LED mirror / decorative lighting']]
     ] }
   ],
+  /* Material price list: [material, unit, price in rupees, note]. Filled from the Materials tab of the price sheet. */
+  materialPrices: [],
   /* Other key materials */
   otherMaterials: [
     ['Doors and frames', ['Standard / laminate', 'Premium laminate', 'Veneer / PU / designer']],

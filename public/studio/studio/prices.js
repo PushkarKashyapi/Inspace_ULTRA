@@ -4,6 +4,7 @@
      Rates     Code | Item | Unit | Essential | Comfort | Luxury     (matched by Code)
      Settings  Setting | Value                                     (GST %, design fee %)
      Offers    Name | Description | Old price | Offer price        (row 1 = first offer)
+     Materials Material | Unit | Price | Note                      (every row with a price is shown)
      Staff     Employee | Code                                     (employee codes for demo mode)
    Anything missing or unreadable keeps its built-in value, so the site never breaks.
    Used by the Design Studio and by the website's /estimate page. */
@@ -71,6 +72,16 @@
     CFG.staffCodes = rows.slice(1).map(r => String(r[code] || '').trim().toUpperCase()).filter(Boolean);
     status.staff = CFG.staffCodes.length; status.staffFromSheet = true;
   }
+  /* the Materials tab is a free list: every row with a name and a price is shown, in sheet order */
+  function applyMaterials(rows) {
+    if (!rows.length) return;
+    const h = rows[0].map(low), at = re => h.findIndex(x => re.test(x));
+    const c = { name: at(/material|name/), unit: at(/unit/), price: at(/price|rate/), note: at(/note|detail|desc/) };
+    if (c.name < 0 || c.price < 0 || h.some(x => /essential|comfort|luxury|employee/.test(x))) { status.errors.push('Materials: needs Material and Price columns'); return; }
+    CAT.materialPrices = rows.slice(1).map(r => [r[c.name], c.unit >= 0 ? r[c.unit] : '', num(r[c.price]), c.note >= 0 ? r[c.note] : ''])
+      .filter(m => m[0] && m[2]);
+    status.materials = CAT.materialPrices.length;
+  }
   function applyOffers(rows) {
     if (!rows.length) return;
     const h = rows[0].map(low), at = re => h.findIndex(re);
@@ -96,7 +107,8 @@
     fetchTab(id, 'Rates').then(applyRates),
     fetchTab(id, 'Settings').then(applySettings),
     fetchTab(id, 'Offers').then(applyOffers),
-    fetchTab(id, 'Staff').then(applyStaff)
+    fetchTab(id, 'Staff').then(applyStaff),
+    fetchTab(id, 'Materials').then(applyMaterials)
   ].map(p => p.catch(e => { status.errors.push(String(e.message || e)); })))
     .then(() => { if (status.rates || status.offers || status.settings) status.source = 'sheet'; if (status.errors.length) console.warn('Price sheet:', status.errors.join(' | ')); return status; });
 
