@@ -13,7 +13,6 @@ const Navbar = () => {
   </div>
         <ul className="nav-links">
           <li><a href="/studio/index.html">Design Studio</a></li>
-          <li><a href="/studio/index.html#materials">Packages</a></li>
           <li><a href="/studio/index.html#offers">Offers</a></li>
         </ul>
 

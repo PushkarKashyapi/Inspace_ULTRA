@@ -22,7 +22,7 @@
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF', 5: 'Save PDF' };
   const LAST = 5, EST = 4;
   const CALL_TIMES = ['Any time', 'Morning, 10 am to 1 pm', 'Afternoon, 1 to 5 pm', 'Evening, 5 to 8 pm'];
-  const VIEWS = ['studio', 'request', 'offers', 'setup'];
+  const VIEWS = ['studio', 'rooms', 'request', 'offers', 'setup'];
 
   /* ---------------- colours of each mood board ---------------- */
   const SW = {};
@@ -453,7 +453,7 @@
   }
   function navCurrent(v) {
     v = v || state.view;
-    const cur = v === 'board' || v === 'gate' ? 'studio' : v === 'studio' && state.step === 5 ? 'materials' : v;
+    const cur = v === 'board' || v === 'gate' ? 'studio' : v;
     $$('[data-nav]').forEach(a => a.setAttribute('aria-current', String(a.dataset.nav === cur)));
   }
   function renderStudio() {
@@ -543,10 +543,17 @@
       '<h3 class="sec">Other key materials</h3>' + guideTable(CAT.otherMaterials, u) +
       '<h3 class="sec">Approved brands and partners</h3><div class="tbl-wrap"><table class="cmp brands"><tbody>' + CAT.brands.map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('') + '</tbody></table></div>';
   }
-  function sameRoomHTML() {
+  /* page: the same room in Essential, Comfort and Luxury, with photos (open to everyone) */
+  function pageRooms() {
+    return '<div class="panel">' +
+      '<div class="p-head"><div><p class="gt">Same room, three packages</p><h2>See what changes from Essential to Luxury</h2><p class="lead">Pick a room. Each photo shows that room in each package, with the materials that make the difference.</p></div></div>' +
+      sameRoomHTML(true) +
+      '<div class="navrow"><a class="btn ghost" href="#request">Request a 3D design of my room</a><button type="button" class="btn" data-act="cta">Get my estimate</button></div></div>';
+  }
+  function sameRoomHTML(page) {
     const room = CAT.roomCompare.find(r => r.key === state.roomKey) || CAT.roomCompare[0];
     return '<div class="same-room" id="same-room">' +
-      '<h3 class="sec">The same room in each package</h3><p class="lead">Pick a room. Each picture shows that room in each package, with the materials that make the difference.</p>' +
+      (page ? '' : '<h3 class="sec">The same room in each package</h3><p class="lead">Pick a room. Each picture shows that room in each package, with the materials that make the difference.</p>') +
       '<div class="seg mt" role="group" aria-label="Room">' + CAT.roomCompare.map(r => '<button type="button" class="opt" data-act="roomkey" data-v="' + r.key + '" aria-pressed="' + (r.key === room.key) + '">' + esc(r.name) + '</button>').join('') + '</div>' +
       '<div class="rc-grid">' + TK.map(t => '<article class="rc"><div class="tname rc-top"><h3>' + TIERS[t].name + '</h3>' + tpill(t) + '</div><a class="rc-pic" href="img/compare/' + room.key + '-' + TIERS[t].name.toLowerCase() + '.webp" target="_blank" rel="noopener" title="Open full size"><img src="img/compare/' + room.key + '-' + TIERS[t].name.toLowerCase() + '.webp" alt="' + esc(room.name + ' in the ' + TIERS[t].name + ' package') + '" loading="lazy" width="1400" height="1050"></a><div class="rc-body"><p>' + esc(room.notes[t]) + '</p></div></article>').join('') + '</div></div>';
   }
@@ -991,7 +998,7 @@ function json_(o) {
     const h = location.hash.replace('#', '');
     if (h.indexOf('board-') === 0 && BOARDS[h.slice(6)]) return { view: 'board', board: h.slice(6) };
     if (h === 'setup' && !CFG.showSetup) return { view: 'studio' };
-    if (h === 'compare' || h === 'rooms' || h === 'materials') return { view: 'studio', step: 5 };
+    if (h === 'compare' || h === 'materials') return { view: 'studio', step: 5 };
     return { view: VIEWS.indexOf(h) >= 0 ? h : 'studio' };
   }
   function render() {
@@ -1002,7 +1009,7 @@ function json_(o) {
     $('#v-page').hidden = !page;
     navCurrent(v);
     if (!page) { renderStudio(); return; }
-    const html = v === 'gate' ? pageGate() : v === 'board' ? pageBoard(state.board) : v === 'request' ? pageRequest() : v === 'offers' ? pageOffers() : pageSetup();
+    const html = v === 'gate' ? pageGate() : v === 'rooms' ? pageRooms() : v === 'board' ? pageBoard(state.board) : v === 'request' ? pageRequest() : v === 'offers' ? pageOffers() : pageSetup();
     $('#page').innerHTML = html;
     if (gate) { $('#mbar').innerHTML = ''; return; }
     renderMbar();
