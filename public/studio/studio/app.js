@@ -138,7 +138,7 @@
   const LS_KEY = 'inspacecraft-studio-v5';
   let C = normalize({});
   const cur = () => C;
-  const state = { view: 'studio', step: 1, mtier: 's', quoteNo: newQuoteNo(), sending: false, status: '', result: null, lastSentKey: '', confirmReset: false, restored: false, board: null, roomKey: 'living', req: { name: '', mobile: '', city: 'Ranchi', room: CAT.requestRooms[0], tier: 's', board: '', prompt: '' }, reqSending: false, reqResult: null, auth: null, gateTab: 'client', gps: '', fpBusy: false };
+  const state = { view: 'studio', step: 1, mtier: 's', quoteNo: newQuoteNo(), sending: false, status: '', result: null, lastSentKey: '', confirmReset: false, restored: false, board: null, roomKey: 'living', guideKey: 'kitchen', req: { name: '', mobile: '', city: 'Ranchi', room: CAT.requestRooms[0], tier: 's', board: '', prompt: '' }, reqSending: false, reqResult: null, auth: null, gateTab: 'client', gps: '', fpBusy: false };
   /* who is using the studio: a client (name and mobile, no OTP) or an employee showing it to a client (demo code) */
   const AUTH_KEY = 'inspacecraft-studio-auth';
   const staffCodes = (CFG.staffCodes || []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
@@ -472,12 +472,13 @@
           '<p class="price">' + fmtINR(qs[i].total) + '</p><p class="psub">About ' + fmtINR(qs[i].total / qs[i].area) + ' per sq ft</p>' +
           '<button type="button" class="btn sm' + (u === t ? '' : ' ghost') + '" data-act="choosetier" data-v="' + t + '">' + (u === t ? 'Your package' : 'Choose ' + T.name + ' for every room') + '</button></div></article>';
       }).join('') + '</div>' +
-      '<h3 class="sec">Materials and service</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
+      '<h3 class="sec">Package comparison at a glance</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       MATERIALS.map(([k, v]) => '<tr><th scope="row">' + k + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + v[i] + '</td>').join('') + '</tr>').join('') +
       '<tr><th scope="row">Warranty</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].warranty + '</td>').join('') + '</tr>' +
       '<tr><th scope="row">Ready in</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].days + ' days</td>').join('') + '</tr>' +
       '</tbody></table></div>' +
       '<p class="hint mt">You can also mix packages, for example Luxury in the living room and Comfort in the bedrooms. <a class="link" href="#" data-act="tostep" data-step="2">Choose room by room</a></p>' +
+      materialsMoreHTML(c, u) +
       sameRoomHTML() +
       '<h3 class="sec">Price room by room</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col">Room</th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       roomKeys.map(roomRow).join('') +
@@ -505,6 +506,26 @@
   }
 
   /* ---------------- page: same room in each package ---------------- */
+  /* which package each room of the material guide follows in this estimate */
+  const GUIDE_TIER = { kitchen: 'kitchen', wardrobe: 'master', living: 'living', bedroom: 'master' };
+  function guideTable(rows, u) {
+    const sel = t => u === t ? ' class="sel"' : '';
+    return '<div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col">Component</th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + esc(v[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  function materialsMoreHTML(c, u) {
+    const g = CAT.roomGuide.find(r => r.key === state.guideKey) || CAT.roomGuide[0];
+    const gt = tierOf(c, GUIDE_TIER[g.key] || g.key);
+    return '<h3 class="sec">Material finishes</h3><div class="fin3">' + CAT.finishes3.map((f, i) =>
+      '<article class="fin' + (u === TK[i] ? ' is-sel' : '') + '"><div class="fin-sw">' + f.colors.map(h => '<i style="background:' + h + '"></i>').join('') + '</div>' +
+      '<div><p class="gt">' + TIERS[TK[i]].name + '</p><h4>' + esc(f.name) + '</h4><ul class="ticks">' + f.points.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div></article>').join('') + '</div>' +
+      '<div class="same-room" id="guide"><h3 class="sec">Room-wise material guide</h3>' +
+      '<div class="seg" role="group" aria-label="Room">' + CAT.roomGuide.map(r => '<button type="button" class="opt" data-act="guidekey" data-v="' + r.key + '" aria-pressed="' + (r.key === g.key) + '">' + esc(r.name) + '</button>').join('') + '</div>' +
+      '<div class="guide"><figure class="guide-pic"><figcaption>' + tpill(gt) + ' Your package for this room</figcaption><img src="img/' + g.img + '-' + TIERS[gt].name.toLowerCase() + '.webp" alt="' + esc(g.name + ' in the ' + TIERS[gt].name + ' package') + '" loading="lazy"></figure>' +
+      guideTable(g.rows, gt) + '</div></div>' +
+      '<h3 class="sec">Other key materials</h3>' + guideTable(CAT.otherMaterials, u) +
+      '<h3 class="sec">Approved brands and partners</h3><div class="tbl-wrap"><table class="cmp brands"><tbody>' + CAT.brands.map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('') + '</tbody></table></div>';
+  }
   function sameRoomHTML() {
     const room = CAT.roomCompare.find(r => r.key === state.roomKey) || CAT.roomCompare[0];
     return '<div class="same-room" id="same-room">' +
@@ -721,6 +742,19 @@
     const tl = (label, val, big) => { font(big ? 'bold' : 'normal', big ? 11 : 9.5); col(INK); doc.text(label, PW - M - 92, y); doc.text(val, X.amt, y, { align: 'right' }); y += big ? 7.5 : 5.6; };
     tl('Subtotal', fmtRs(q.subtotal)); tl('Design and project management', q.fee ? fmtRs(q.fee) : 'Included'); tl('GST ' + SET.gst + '%', fmtRs(q.gst)); tl('Estimated total', fmtRs(q.total), true);
     y += 3;
+    heading('Materials in your package');
+    CAT.roomGuide.forEach(g => {
+      const gt = tierOf(c, GUIDE_TIER[g.key] || g.key);
+      ensure(10 + g.rows.length * 4.4);
+      font('bold', 9); col(INK); doc.text(g.name + '  ·  ' + TIERS[gt].name, M + 2, y); y += 4.6;
+      g.rows.forEach(([k, v]) => {
+        font('normal', 8.4); const ls = doc.splitTextToSize(v[TK.indexOf(gt)], CW - 62);
+        ensure(ls.length * 4); col(MUTE); doc.text(k, M + 4, y); col(INK); doc.text(ls, M + 60, y); y += ls.length * 4 + 0.4;
+      });
+      y += 1.5;
+    });
+    { const lines = CAT.brands.map(([k, v]) => k + ': ' + v); ensure(8); font('bold', 9); col(INK); doc.text('Approved brands', M + 2, y); y += 4.6;
+      lines.forEach(l => { font('normal', 8.4); col(INK); ensure(4.4); doc.text(l, M + 4, y); y += 4.2; }); y += 2; }
     heading('Colours and finishes in your look');
     vizRoomsFor(c).forEach(room => {
       const R = CAT.vizRooms[room];
@@ -986,6 +1020,7 @@ function json_(o) {
       case 'choosetier': setTier(c, v); persist(); render(); toast(TIERS[v].name + ' selected for every room'); break;
       case 'mtier': state.mtier = v; renderStudio(); break;
       case 'qtier': setTier(c, v); persist(); renderStudio(); break;
+      case 'guidekey': { const gr = $('#guide'), top = gr ? gr.getBoundingClientRect().top : 0; state.guideKey = v; render(); const n = $('#guide'); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); break; }
       case 'roomkey': { const sr = $('#same-room'), top = sr ? sr.getBoundingClientRect().top : 0; state.roomKey = v; render(); const n = $('#same-room'); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); break; }
       case 'reqboard': state.req.board = v; state.req.tier = BOARDS[v].tier; goView('request'); break;
       case 'idea': { const t = $('#r-prompt'); state.req.prompt = (state.req.prompt.trim() ? state.req.prompt.trim().replace(/[.,]?$/, ', ') : '') + v.toLowerCase(); if (t) { t.value = state.req.prompt; t.focus(); } break; }

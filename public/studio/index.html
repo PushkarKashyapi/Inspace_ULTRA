@@ -680,6 +680,20 @@ select.st{width:auto;max-width:100%;padding:7px 10px;border-radius:999px;font-si
 .q-3d{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;padding:18px 20px;border-radius:18px;background:var(--red-tint);border:1px solid var(--line)}
 .q-3d h3{margin:2px 0 4px}
 .q-3d p{color:var(--ink-2);font-size:14px}
+.fin3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fin{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;display:grid;align-content:start}
+.fin.is-sel{border-color:var(--red);box-shadow:0 0 0 3px var(--red-tint)}
+.fin-sw{display:grid;grid-template-columns:repeat(3,1fr);height:84px}
+.fin-sw i{display:block;background-image:linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.08))}
+.fin>div:last-child{padding:12px 14px;display:grid;gap:4px}
+.fin h4{margin:0;font-size:15px}
+.fin .ticks{font-size:13px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.guide-pic{margin:0;max-width:420px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.guide-pic figcaption{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;font-weight:600}
+.guide-pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cmp.brands th{width:160px}
+@media (max-width:860px){.fin3,.guide{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <header class="hero">
