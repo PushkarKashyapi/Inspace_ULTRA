@@ -142,8 +142,22 @@
   /* who is using the studio: a client (name and mobile, no OTP) or an employee showing it to a client (demo code) */
   const AUTH_KEY = 'inspacecraft-studio-auth';
   const staffCodes = (CFG.staffCodes || []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
-  function loadAuth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); if (a && (a.mode === 'client' || (a.mode === 'staff' && staffCodes.indexOf(a.code) >= 0))) state.auth = a; } catch (e) { /* none */ } }
-  function saveAuth(a) { state.auth = a; try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify(a)); else localStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ } }
+  /* a client stays signed in on this device; an employee code is asked again every time the studio is opened (kept only for this tab) */
+  function loadAuth() {
+    try {
+      const st = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+      if (st && st.mode === 'staff' && staffCodes.indexOf(st.code) >= 0) { state.auth = st; return; }
+      const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (a && a.mode === 'client') state.auth = a;
+    } catch (e) { /* none */ }
+  }
+  function saveAuth(a) {
+    state.auth = a;
+    try {
+      sessionStorage.removeItem(AUTH_KEY); localStorage.removeItem(AUTH_KEY);
+      if (a) (a.mode === 'staff' ? sessionStorage : localStorage).setItem(AUTH_KEY, JSON.stringify(a));
+    } catch (e) { /* ignore */ }
+  }
   const isStaff = () => !!(state.auth && state.auth.mode === 'staff');
   const entryLabel = () => isStaff() ? 'Employee demo (' + state.auth.code + ')' : 'Client';
   function loadLocal() {
