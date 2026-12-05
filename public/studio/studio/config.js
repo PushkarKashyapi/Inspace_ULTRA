@@ -14,5 +14,9 @@ window.IC_CONFIG = {
   // They are visible to anyone who reads the page source, so treat them as a convenience, not as security.
   staffCodes: ['IC101', 'IC202', 'IC303', 'IC404', 'IC505', 'IC606'],
   // The InspaceCraft office (Ekatvam Heights, Kokar). "Use my location" measures the distance from here.
-  office: { lat: 23.3712, lng: 85.3478 }
+  office: { lat: 23.3712, lng: 85.3478 },
+  // Offers page: link to your Google Sheet of offers (columns: Name, Description, Old price, Offer price).
+  // Share the sheet as "Anyone with the link can view" and paste its link here. Row 1 = first offer, and so on.
+  // Leave empty to use the offers in studio/catalog.js.
+  offersSheet: ''
 };

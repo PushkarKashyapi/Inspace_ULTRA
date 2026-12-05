@@ -661,22 +661,90 @@
   }
 
   /* ---------------- page: offers ---------------- */
+  /* Offers: the number of offers and their photos are fixed (studio/catalog.js).
+     Name, description and prices can come from a Google Sheet (studio/config.js offersSheet):
+     row 1 of the sheet is the first offer, row 2 the second, and so on. */
+  const offerSheet = { rows: null, loading: false, failed: false };
+  function sheetCsvUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (/output=csv|tqx=out:csv/.test(u)) return u;
+    const m = u.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
+    if (m && u.indexOf('/d/e/') < 0) { const g = u.match(/[#&?]gid=(\d+)/); return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/gviz/tq?tqx=out:csv' + (g ? '&gid=' + g[1] : ''); }
+    if (/\/pubhtml/.test(u)) return u.replace('/pubhtml', '/pub').replace(/[?&]output=[^&]*/, '') + (u.indexOf('?') >= 0 ? '&' : '?') + 'output=csv';
+    return u;
+  }
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    while (rows.length && !rows[rows.length - 1].some(c => String(c).trim() !== '')) rows.pop();   /* an empty row in the middle keeps its place */
+    return rows;
+  }
+  function readOfferRows(rows) {
+    if (!rows.length) return [];
+    const head = rows[0].map(h => String(h).trim().toLowerCase());
+    const find = test => head.findIndex(test);
+    const col = {
+      title: find(h => /name|title/.test(h)),
+      note: find(h => /desc|detail/.test(h)),
+      was: find(h => /old|was|mrp|regular|original/.test(h)),
+      now: find(h => /price|amount|now|new/.test(h) && !/old|was|mrp|regular|original/.test(h))
+    };
+    const hasHeader = col.title >= 0 || col.now >= 0;
+    if (!hasHeader) Object.assign(col, { title: 0, note: 1, was: 2, now: 3 });
+    const num = v => { const n = Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n) : 0; };
+    return rows.slice(hasHeader ? 1 : 0).map(r => ({
+      title: col.title >= 0 ? String(r[col.title] || '').trim() : '',
+      note: col.note >= 0 ? String(r[col.note] || '').trim() : '',
+      was: col.was >= 0 ? num(r[col.was]) : 0,
+      now: col.now >= 0 ? num(r[col.now]) : 0
+    }));
+  }
+  function loadOfferSheet() {
+    const url = sheetCsvUrl(CFG.offersSheet);
+    if (!url || offerSheet.loading || offerSheet.rows) return;
+    offerSheet.loading = true;
+    fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(t => { if (/^\s*</.test(t)) throw new Error('Not CSV'); offerSheet.rows = readOfferRows(parseCsv(t)); })
+      .catch(e => { offerSheet.failed = true; console.warn('Offers sheet not loaded, showing the built-in offers.', e); })
+      .finally(() => { offerSheet.loading = false; if (state.view === 'offers') render(); });
+  }
+  function offersNow() {
+    const rows = offerSheet.rows || [];
+    return CAT.offers.map((o, i) => {
+      const r = rows[i] || {};
+      const x = Object.assign({}, o, { title: r.title || o.title, note: r.note || o.note });
+      if (r.now) { x.now = r.now; x.was = r.was > r.now ? r.was : 0; }
+      return x;
+    });
+  }
   function pageOffers() {
-    const today = new Date().toISOString().slice(0, 10);
-    const live = CAT.offers.filter(o => !o.ends || o.ends >= today);
+    loadOfferSheet();
+    const live = offersNow();
+    const fromSheet = !!offerSheet.rows;
     return '<div class="panel">' +
       '<div class="p-head"><div><p class="gt">Offers</p><h2>Discounted interiors this season</h2><p class="lead">Limited-time prices on our most popular work. Ask for any offer and a designer will call you.</p></div>' +
-      (CFG.showSetup ? '<span class="badge">Sample offers · edit in studio/catalog.js</span>' : '') + '</div>' +
-      (live.length ? '<div class="offers">' + live.map(o => {
-        const off = Math.round((1 - o.now / o.was) * 100);
-        return '<article class="offer"><div class="of-img"><img src="' + IMG(o.img) + '" alt=""><span class="of-tag">' + off + '% off</span></div>' +
+      (CFG.showSetup ? '<span class="badge' + (fromSheet ? ' ok' : '') + '">' + (fromSheet ? 'Prices from your Google Sheet' : CFG.offersSheet ? (offerSheet.failed ? 'Sheet could not be read · built-in offers' : 'Loading your Google Sheet…') : 'Built-in offers · connect a sheet in studio/config.js') + '</span>' : '') + '</div>' +
+      '<div class="offers">' + live.map(o => {
+        const off = o.was > o.now ? Math.round((1 - o.now / o.was) * 100) : 0;
+        return '<article class="offer"><div class="of-img"><img src="' + IMG(o.img) + '" alt="">' + (off ? '<span class="of-tag">' + off + '% off</span>' : '') + '</div>' +
           '<div class="of-body"><h3>' + esc(o.title) + '</h3><p>' + esc(o.note) + '</p>' +
-          '<p class="of-price"><b>' + fmtINR(o.now) + '</b> <s>' + fmtINR(o.was) + '</s></p>' +
-          '<p class="hint">You save ' + fmtINR(o.was - o.now) + (o.ends ? ' · Ends ' + fmtDate(new Date(o.ends + 'T00:00:00')) : '') + '</p>' +
+          '<p class="of-price"><b>' + fmtINR(o.now) + '</b>' + (off ? ' <s>' + fmtINR(o.was) + '</s>' : '') + '</p>' +
+          (off ? '<p class="hint">You save ' + fmtINR(o.was - o.now) + '</p>' : '') +
           '<button type="button" class="btn sm" data-act="offer" data-v="' + o.id + '">Ask for this offer</button></div></article>';
-      }).join('') + '</div>' : '<div class="empty-r"><div>No offers are running right now. Check back soon.</div></div>') +
+      }).join('') + '</div>' +
       '<p class="hint mt">Prices include GST and are for standard sizes. Offers cannot be combined.</p></div>';
   }
+
 
   /* ---------------- PDF and the Google Sheet ---------------- */
   const blobToDataUrl = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
@@ -1071,7 +1139,7 @@ function json_(o) {
       case 'reqboard': state.req.board = v; state.req.tier = BOARDS[v].tier; goView('request'); break;
       case 'idea': { const t = $('#r-prompt'); state.req.prompt = (state.req.prompt.trim() ? state.req.prompt.trim().replace(/[.,]?$/, ', ') : '') + v.toLowerCase(); if (t) { t.value = state.req.prompt; t.focus(); } break; }
       case 'offer': {
-        const o = CAT.offers.find(x => x.id === v);
+        const o = offersNow().find(x => x.id === v);
         if (o) { state.req.prompt = 'I would like the offer: ' + o.title + ' at ' + fmtINR(o.now) + '. '; state.reqResult = null; goView('request'); }
         break;
       }
