@@ -874,6 +874,8 @@
  */
 const SHEET_NAME = 'Leads';
 const FOLDER_NAME = 'InspaceCraft Studio PDFs';
+// Shared "Floor plans" folder in Google Drive. The Google account that deploys this script needs edit access to it.
+const FLOORPLAN_FOLDER_ID = '1DRZwjgBSRczLASx1jlp3I1zdRtAHZSqG';
 const COLUMNS = [
   ['submittedAt', 'Submitted at'], ['quoteNo', 'Estimate no.'], ['name', 'Name'], ['mobile', 'Mobile'], ['email', 'Email'],
   ['society', 'Society or building'], ['locality', 'Locality'], ['home', 'Home'], ['area', 'Carpet area (sq ft)'], ['purpose', 'Purpose'],
@@ -899,7 +901,7 @@ function doPost(e) {
     let floorPlan = '';
     if (data.floorPlanBase64) {
       const fb = Utilities.base64Decode(data.floorPlanBase64);
-      floorPlan = folder_().createFile(Utilities.newBlob(fb, 'image/jpeg', safeName_((data.quoteNo || 'estimate') + ' floor plan.jpg'))).getUrl();
+      floorPlan = floorPlanFolder_().createFile(Utilities.newBlob(fb, 'image/jpeg', floorPlanName_(data))).getUrl();
     }
     delete data.floorPlanBase64; delete data.pdfBase64;
     const row = Object.assign({}, data, { submittedAt: new Date(), pdf: pdf, floorPlan: floorPlan, mobile: "'" + String(data.mobile || '') });
@@ -932,6 +934,18 @@ function folder_() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
 }
 
+function floorPlanFolder_() {
+  try { return DriveApp.getFolderById(FLOORPLAN_FOLDER_ID); } catch (err) { return folder_(); }
+}
+
+// File name: Client Name - 9876543210 - Floor plan - 2026-12-05 1430.jpg
+function floorPlanName_(data) {
+  const name = String(data.name || 'Client').trim().replace(/\s+/g, ' ') || 'Client';
+  const phone = String(data.mobile || '').replace(/\D/g, '').slice(-10) || 'no-phone';
+  const when = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HHmm');
+  return safeName_(name + ' - ' + phone + ' - Floor plan - ' + when + '.jpg');
+}
+
 function safeName_(s) {
   return String(s).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 120);
 }
@@ -947,6 +961,7 @@ function json_(o) {
       ['Publish it', 'Deploy, New deployment, type Web app. Execute as Me, Who has access Anyone. Deploy and allow access.'],
       ['Copy the link', 'Copy the Web app URL that ends in /exec.'],
       ['Paste it', 'Put it in studio/config.js as submitUrl. Every saved PDF then adds a row and saves the PDF in Drive.'],
+      ['Floor plans', 'Floor plans go to the shared Drive folder set in FLOORPLAN_FOLDER_ID, named Client name - phone - Floor plan - date. The Google account that deploys the script needs edit access to that folder.'],
       ['3D requests', 'These go to requestApi in studio/config.js, your existing lead backend. Its /lead route receives name, contact, city plus room, package, look and prompt.']
     ];
     return '<div class="panel"><div class="p-head"><div><p class="gt">For the InspaceCraft team</p><h2>Studio setup</h2><p class="lead">PDF estimates go to a Google Sheet. 3D design requests go to your lead backend. Offers, mood boards and room pictures are edited in studio/catalog.js.</p></div>' +
