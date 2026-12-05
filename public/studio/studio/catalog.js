@@ -283,10 +283,10 @@ window.IC_CATALOG = {
     { key: 'living', name: 'Living room', lines: [['tv', [28, 32, 36, 42]], ['ceiling', [110, 150, 190, 240], null, 1], ['sofa', [1, 1, 1, 1], 'sofa'], ['lights', [6, 8, 9, 10], 'lighting']] },
     { key: 'dining', name: 'Dining area', lines: [['ceiling', [50, 70, 90, 110], null, 1], ['dining', [1, 1, 1, 1], 'dining'], ['lights', [2, 3, 3, 4], 'lighting']] },
     { key: 'kitchen', name: 'Modular kitchen', lines: [['kit_cab', [65, 80, 95, 110]], ['kit_top', [10, 12, 14, 16]], ['kit_hw', [1, 1, 1, 1]], ['kit_dado', [30, 36, 42, 48]], ['lights', [3, 4, 4, 5], 'lighting']] },
-    { key: 'master', name: 'Master bedroom', lines: [['wardrobe', [49, 56, 63, 70]], ['bed_k', [1, 1, 1, 1]], ['ceiling', [90, 120, 140, 170], null, 1], ['lights', [5, 6, 6, 7], 'lighting']] },
-    { key: 'bed2', name: 'Bedroom 2', min: 1, lines: [['wardrobe', [0, 42, 49, 49]], ['bed_q', [0, 1, 1, 1]], ['ceiling', [0, 100, 120, 140], null, 1], ['lights', [0, 4, 5, 5], 'lighting']] },
-    { key: 'bed3', name: 'Bedroom 3', min: 2, lines: [['wardrobe', [0, 0, 42, 42]], ['bed_q', [0, 0, 1, 1]], ['ceiling', [0, 0, 110, 120], null, 1], ['lights', [0, 0, 4, 4], 'lighting']] },
-    { key: 'bed4', name: 'Bedroom 4', min: 3, lines: [['wardrobe', [0, 0, 0, 42]], ['bed_q', [0, 0, 0, 1]], ['ceiling', [0, 0, 0, 110], null, 1], ['lights', [0, 0, 0, 4], 'lighting']] }
+    { key: 'master', name: 'Master bedroom', lines: [['wardrobe', [49, 56, 63, 70]], ['bed_k', [1, 1, 1, 1]], ['lights', [5, 6, 6, 7], 'lighting']] },
+    { key: 'bed2', name: 'Bedroom 2', min: 1, lines: [['wardrobe', [0, 42, 49, 49]], ['bed_q', [0, 1, 1, 1]], ['lights', [0, 4, 5, 5], 'lighting']] },
+    { key: 'bed3', name: 'Bedroom 3', min: 2, lines: [['wardrobe', [0, 0, 42, 42]], ['bed_q', [0, 0, 1, 1]], ['lights', [0, 0, 4, 4], 'lighting']] },
+    { key: 'bed4', name: 'Bedroom 4', min: 3, lines: [['wardrobe', [0, 0, 0, 42]], ['bed_q', [0, 0, 0, 1]], ['lights', [0, 0, 0, 4], 'lighting']] }
   ],
   /* Extras the customer can add. Each is priced in the package chosen for that room. */
   extras: [
@@ -298,8 +298,12 @@ window.IC_CATALOG = {
   /* Shown as "Included in every package" */
   included: [
     { img: 'inc-kitchen', name: 'Modular kitchen' }, { img: 'inc-tv', name: 'TV unit' }, { img: 'inc-wardrobe', name: 'Wardrobe' },
-    { img: 'inc-bed', name: 'Beds' }, { img: 'inc-ceiling', name: 'False ceiling' }
+    { img: 'inc-bed', name: 'Beds' }, { img: 'inc-ceiling', name: 'False ceiling', note: 'Living and dining' }
   ],
+  /* False ceiling is in the living room and dining area only */
+  ceilingNote: 'Included in the living room and dining area only. Bedrooms and the kitchen do not get a false ceiling in the packages.',
+  /* Distance of the home from the InspaceCraft office (for the designer; it does not change the price) */
+  distances: ['Within 7 km', 'Within 20 km', 'Within 25 km', 'More than 25 km'],
   family: ['Couple', 'Kids', 'Parents', 'Pets', 'Work from home'],
   priorities: ['Maximum storage', 'Moisture-proof for monsoon', 'Easy to clean', 'Child-safe edges', 'Vastu-friendly', 'Smart lighting'],
   purpose: ['Move in', 'Rent out', 'Renovate'],
