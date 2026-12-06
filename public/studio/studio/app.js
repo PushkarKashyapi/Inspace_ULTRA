@@ -440,7 +440,7 @@
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
       '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
-      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p>' + (u ? unpricedFor([u]).filter(n => n[1]).map(n => '<p>' + esc(n[0] + ': ' + n[1]) + '</p>').join('') : '') + '</div>' +
+      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days</p>' + (u ? unpricedFor([u]).filter(n => n[1]).map(n => '<p>' + esc(n[0] + ': ' + n[1]) + '</p>').join('') : '') + '</div>' +
       '<div><p class="gt">Your look</p><div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div></div>' +
       '</div>' +
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
@@ -533,7 +533,6 @@
       '<div class="p-head"><div><p class="gt">Packages, materials and services</p><h2>Know your materials and services</h2><p class="lead">Essential, Comfort and Luxury side by side for your ' + BHK[c.bhk] + ' of ' + fmtNum(qs[0].area) + ' sq ft with the extras you picked. Prices include GST.</p></div></div>' +
       '<h3 class="sec">Package comparison at a glance</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       (CAT.unpriced || []).map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + (v[i] == null ? 'Not included' : v[i] ? esc(v[i]) : '–') + '</td>').join('') + '</tr>').join('') +
-      '<tr><th scope="row">Warranty</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].warranty + '</td>').join('') + '</tr>' +
       '<tr><th scope="row">Ready in</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].days + ' days</td>').join('') + '</tr>' +
       '</tbody></table></div>' +
       '<p class="hint mt">You can also mix packages, for example Luxury in the living room and Comfort in the bedrooms. <a class="link" href="#" data-act="tostep" data-step="2">Choose room by room</a></p>' +
@@ -745,7 +744,7 @@
     const party = (x, label, lines) => { font('bold', 7.5); col(MUTE); doc.text(label.toUpperCase(), x, y); lines.filter(Boolean).forEach((l, i) => { font(i === 0 ? 'bold' : 'normal', 9.5); col(INK); doc.text(doc.splitTextToSize(String(l), CW / 3 - 4)[0] || '', x, y + 5 + i * 4.6); }); };
     party(M, 'Prepared for', [c.name || 'Customer', c.mobile, c.email, (c.society ? c.society + ', ' : '') + c.locality + ', Ranchi']);
     party(M + CW / 3, 'Home', [BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft', c.propType + ' · ' + c.possession, [c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · '), c.familySize ? 'Family members: ' + c.familySize : '']);
-    party(M + 2 * CW / 3, 'Package and look', [pkgLabel(c), 'Look: ' + Bd.name, 'Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '')]);
+    party(M + 2 * CW / 3, 'Package and look', [pkgLabel(c), 'Look: ' + Bd.name, 'Ready in ' + T.days + ' days']);
     y += 25;
     doc.setFillColor(253, 240, 240); doc.roundedRect(M, y, CW, 16, 2, 2, 'F');
     font('bold', 7.5); col(MUTE); doc.text('ESTIMATED TOTAL, INCLUDING GST', M + 5, y + 6);

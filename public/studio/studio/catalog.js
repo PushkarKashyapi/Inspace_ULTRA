@@ -11,9 +11,9 @@ window.IC_CATALOG = {
   fee: 0,
 
   tiers: {
-    b: { name: 'Essential', tag: 'Smart and functional', about: 'Practical interiors with quality materials and essential features.', days: 45, warranty: '5 years' },
-    s: { name: 'Comfort', tag: 'Premium and refined', about: 'Upgraded finishes, better hardware and more storage solutions.', days: 50, warranty: '10 years' },
-    p: { name: 'Luxury', tag: 'Bespoke and signature', about: 'Premium materials, designer details and a truly personalised home.', days: 60, warranty: '15 years' }
+    b: { name: 'Essential', tag: 'Smart and functional', about: 'Practical interiors with quality materials and essential features.', days: 45 },
+    s: { name: 'Comfort', tag: 'Premium and refined', about: 'Upgraded finishes, better hardware and more storage solutions.', days: 50 },
+    p: { name: 'Luxury', tag: 'Bespoke and signature', about: 'Premium materials, designer details and a truly personalised home.', days: 60 }
   },
 
   /* Same room in each package. Replace each img with your own or AI images of that room (files go in img/). */
