@@ -326,7 +326,7 @@
     /* the false ceiling card carries its note in a round (i) button that opens on hover or tap */
     const tip = x => /ceiling/i.test(x.name) ? '<span class="itip"><button type="button" class="itip-btn" aria-label="About the false ceiling" aria-describedby="tip-ceiling">i</button><span class="itip-pop" role="tooltip" id="tip-ceiling"><b>False ceiling:</b> ' + esc(CAT.ceilingNote) + '</span></span>' : '';
     const incl = CAT.included.map(x => '<figure' + (tip(x) ? ' class="has-tip"' : '') + '><img src="' + IMG(x.img) + '" alt="">' + tip(x) + '<figcaption>' + esc(x.name) + '<sup class="tc">*</sup>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</figcaption></figure>').join('');
-    return '<div class="panel"><div class="p-head"><div><h2>Curate your home, room by room</h2><p class="lead">Each room may carry its own package. Prices shown are for your ' + BHK[b] + ', before GST.</p></div>' +
+    return '<div class="panel"><div class="p-head"><div><h2>Curate your home</h2><p class="lead">Each room may carry its own package. Prices shown are for your ' + BHK[b] + ', before GST.</p></div>' +
       '<div class="row-btns"><button type="button" class="btn ghost sm" data-act="tostep" data-step="5">Explore materials and craftsmanship</button></div></div>' +
       '<div class="stack">' +
       '<div><h3 class="gt">Included in every package</h3><div class="incl">' + incl + '</div><p class="hint mt tc-note">* Terms and conditions apply.</p></div>' +
