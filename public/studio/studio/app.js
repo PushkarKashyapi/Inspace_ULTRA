@@ -20,7 +20,7 @@
   const PRICES = Object.assign({ ready: Promise.resolve(), status: { source: 'built-in', offers: 0 } }, window.IC_PRICES || {});
   PRICES.sheet = !!(CFG.priceSheet || CFG.offersSheet);
   const STEPS = [['Client profile', 'Profile'], ['Curate each room', 'Rooms'], ['Mood board', 'Look'], ['Your estimate', 'Estimate'], ['Materials and services', 'Materials']];
-  const NEXT = { 1: 'Continue to your rooms', 2: 'Continue to design aesthetic', 3: 'View my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
+  const NEXT = { 1: 'Continue to your rooms', 2: 'Continue to mood board', 3: 'View my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF', 5: 'Save PDF' };
   const LAST = 5, EST = 4;
   const CALL_TIMES = ['Any time', 'Morning, 10 am to 1 pm', 'Afternoon, 1 to 5 pm', 'Evening, 5 to 8 pm'];
@@ -373,7 +373,7 @@
       '<button type="button" class="btn sm' + (sel ? '' : ' ghost') + '" data-act="pick" data-v="' + id + '" aria-pressed="' + sel + '">' + (sel ? 'Selected' : 'Choose this look') + '</button></div></div></div>';
   }
   function stepBoard(c) {
-    return '<div class="panel"><div class="p-head"><div><h2>Select your design aesthetic</h2><p class="lead">Every aesthetic pairs beautifully with every package. Choose the one that speaks to you; colours and finishes are tailored to the package selected for each room.</p></div></div>' +
+    return '<div class="panel"><div class="p-head"><div><h2>Pick a mood board</h2><p class="lead">Every mood board works with every package. Pick the look you like. Colours and finishes follow the package you chose for each room.</p></div></div>' +
       '<div class="mb-grid">' + Object.keys(BOARDS).map(id => boardCard(id, c)).join('') + '</div>' + navRow(3) + '</div>';
   }
   function scheduleHTML(c) {
