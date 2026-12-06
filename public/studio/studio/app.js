@@ -125,10 +125,10 @@
   const boardsOf = t => Object.keys(BOARDS).filter(k => BOARDS[k].tier === t);
 
   /* ---------------- the customer's choices (kept on this device) ---------------- */
-  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board', 'boardPicked', 'firstHome', 'distance', 'distKm', 'floorPlan', 'floorPlanName', 'propType', 'familySize'];
+  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board', 'boardPicked', 'firstHome', 'distance', 'distKm', 'floorPlan', 'floorPlanName', 'propType', 'familySize'];
   const DEFAULT_BOARD = BOARDS.n1 ? 'n1' : Object.keys(BOARDS)[0];
   function normalize(d) {
-    const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', locality: 'Kokar', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], extras: {}, roomTier: {}, priorities: [], tier: 's', board: DEFAULT_BOARD, firstHome: false, distance: '', distKm: null, floorPlan: '', floorPlanName: '', propType: 'Flat', familySize: '' }, d || {});
+    const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], extras: {}, roomTier: {}, priorities: [], tier: 's', board: DEFAULT_BOARD, firstHome: false, distance: '', distKm: null, floorPlan: '', floorPlanName: '', propType: 'Flat', familySize: '' }, d || {});
     c.extras = Object.assign({}, CAT.defaultExtras, c.extras || {});
     c.boardPicked = c.boardPicked === true;
     if (!BOARDS[c.board]) c.board = DEFAULT_BOARD;
@@ -139,7 +139,6 @@
     c.area = Number(c.area) || STD_AREA[c.bhk];
     c.family = Array.isArray(c.family) ? c.family.slice() : [];
     c.priorities = Array.isArray(c.priorities) ? c.priorities.slice() : [];
-    if (CAT.localities.indexOf(c.locality) < 0) c.locality = 'Other';
     if (CALL_TIMES.indexOf(c.callTime) < 0) c.callTime = CALL_TIMES[0];
     ['name', 'mobile', 'email', 'society', 'message', 'floorPlanName'].forEach(k => { c[k] = String(c[k] || ''); });
     c.firstHome = c.firstHome === true;
@@ -241,7 +240,6 @@
       '<div class="field"><span class="lbl">Configuration</span><div class="seg">' + BHK.map((x, i) => '<button type="button" class="opt" data-act="bhk" data-v="' + i + '" aria-pressed="' + (c.bhk === i) + '">' + x + '</button>').join('') + '</div></div>' +
       '<div class="fgrid three">' +
       field('area', 'Carpet area (sq ft)', '<input id="f-area" data-f="area" type="number" min="200" max="6000" step="10" inputmode="numeric" value="' + c.area + '"><p class="hint">Typical ' + BHK[c.bhk] + ': ' + fmtNum(STD_AREA[c.bhk]) + ' sq ft. If unsure, keep the typical size.</p>') +
-      field('locality', 'Locality', selectHTML('f-locality', CAT.localities, c.locality, 'data-f="locality"')) +
       field('possession', 'Expected possession', selectHTML('f-possession', CAT.possession, c.possession, 'data-f="possession"')) +
       '</div>' +
       '<div class="fgrid">' +
@@ -442,7 +440,7 @@
       '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your estimate</h2><p class="lead">Complete home interiors · ' + esc(pkgLabel(c)) + '</p></div></div>' +
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
-      '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
+      '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + 'Ranchi · ' + esc(c.propType) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
       '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days</p>' + (u ? unpricedFor([u]).filter(n => n[1]).map(n => '<p>' + esc(n[0] + ': ' + n[1]) + '</p>').join('') : '') + '</div>' +
       '<div><p class="gt">Your look</p><div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div></div>' +
       '</div>' +
@@ -477,7 +475,7 @@
     const B = BOARDS[c.board], totals = TK.map(t => calc(c, t).total), max = Math.max.apply(null, totals), q = calc(c), u = uniformTier(c);
     return '<div class="sum">' +
       '<p class="gt"><span>Your home</span></p>' +
-      '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p></div>' +
+      '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + 'Ranchi · ' + esc(c.propType) + '</p></div>' +
       (c.boardPicked
         ? '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>'
         : '<div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '</div>') +
@@ -750,7 +748,7 @@
     doc.text('Date ' + fmtDate(today) + '   Valid till ' + fmtDate(valid), PW - M, y + 16, { align: 'right' });
     y += 21; doc.setDrawColor(231, 28, 36); doc.setLineWidth(0.8); doc.line(M, y, PW - M, y); y += 7;
     const party = (x, label, lines) => { font('bold', 7.5); col(MUTE); doc.text(label.toUpperCase(), x, y); lines.filter(Boolean).forEach((l, i) => { font(i === 0 ? 'bold' : 'normal', 9.5); col(INK); doc.text(doc.splitTextToSize(String(l), CW / 3 - 4)[0] || '', x, y + 5 + i * 4.6); }); };
-    party(M, 'Prepared for', [c.name || 'Customer', c.mobile, c.email, (c.society ? c.society + ', ' : '') + c.locality + ', Ranchi']);
+    party(M, 'Prepared for', [c.name || 'Customer', c.mobile, c.email, (c.society ? c.society + ', ' : '') + 'Ranchi']);
     party(M + CW / 3, 'Home', [BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft', c.propType + ' · ' + c.possession, [c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · '), c.familySize ? 'Family members: ' + c.familySize : '']);
     party(M + 2 * CW / 3, 'Package and look', [pkgLabel(c), 'Look: ' + Bd.name, 'Ready in ' + T.days + ' days']);
     y += 25;
@@ -847,7 +845,7 @@
     const colours = vizRoomsFor(c).map(room => CAT.vizRooms[room].label + ': ' + CAT.vizRooms[room].slots.map(s => { const r = resolve(c.board, vizTier(c, room), room, s); return slotLabel(room, s) + ' ' + r.name + (r.finishName ? ' (' + r.finishName + ')' : ''); }).join('; ')).join(' | ');
     return {
       quoteNo: state.quoteNo, name: c.name.trim(), mobile: c.mobile.trim(), email: c.email.trim(), society: c.society.trim(),
-      locality: c.locality, home: BHK[c.bhk], area: q.area, purpose: c.purpose, propType: c.propType, possession: c.possession,
+      home: BHK[c.bhk], area: q.area, purpose: c.purpose, propType: c.propType, possession: c.possession,
       firstHome: c.firstHome ? 'Yes' : 'No', distance: distText(c), entry: entryLabel(),
       family: c.familySize, priorities: c.priorities.join(', '), extras: CAT.extras.filter(x => c.extras[x.key]).map(x => x.name).join(', '),
       package: pkgLabel(c), roomPackages: roomsFor(c).map(R => R.name + ': ' + TIERS[tierOf(c, R.key)].name).join(', '), look: B.name, total: Math.round(q.total), subtotal: Math.round(q.subtotal), gst: Math.round(q.gst),
@@ -918,7 +916,7 @@ const FOLDER_NAME = 'InspaceCraft Studio PDFs';
 const FLOORPLAN_FOLDER_ID = '1DRZwjgBSRczLASx1jlp3I1zdRtAHZSqG';
 const COLUMNS = [
   ['submittedAt', 'Submitted at'], ['quoteNo', 'Estimate no.'], ['name', 'Name'], ['mobile', 'Mobile'], ['email', 'Email'],
-  ['society', 'Society or building'], ['locality', 'Locality'], ['home', 'Home'], ['area', 'Carpet area (sq ft)'], ['purpose', 'Purpose'],
+  ['society', 'Society or building'], ['home', 'Home'], ['area', 'Carpet area (sq ft)'], ['purpose', 'Purpose'],
   ['possession', 'Possession'], ['firstHome', 'First home'], ['distance', 'Distance from office'], ['entry', 'Started by'],
   ['propType', 'Property type'], ['family', 'Family members'], ['priorities', 'What matters most'], ['extras', 'Additionally wanted'],
   ['package', 'Package'], ['roomPackages', 'Package by room'], ['look', 'Look'], ['total', 'Estimated total (Rs.)'], ['subtotal', 'Subtotal (Rs.)'], ['gst', 'GST (Rs.)'],
