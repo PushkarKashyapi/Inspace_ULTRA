@@ -40,76 +40,8 @@ window.IC_CATALOG = {
   ],
   requestRooms: ['Living room', 'Kitchen', 'Master bedroom', 'Kids room', 'Bedroom 2', 'Pooja room', 'Full home'],
   promptIdeas: ['Warm wood and white', 'Lots of storage', 'Modern and minimal', 'Pastel kids room', 'Luxury with brass', 'Easy to clean for monsoon'],
-  /* Package comparison, from the InspaceCraft Interior Collections brochure */
-  materials: [
-    ['Surface finish', ['0.8 mm laminates', '1 mm laminates / acrylic', 'Veneer / PU / Deco PU']],
-    ['Core material (carcass)', ['Pre-laminated board / HDHMR', 'HDHMR / BWR plywood', 'Premium BWP plywood']],
-    ['Edge banding', ['0.8 mm PVC', '1 mm PVC', '1 to 2 mm PVC / ABS']],
-    ['Hardware', ['Standard (branded)', 'Soft-close (branded)', 'Premium systems (Blum / Hafele)']],
-    ['Countertop', ['Standard granite', 'Premium granite / quartz', 'Quartz / premium stone']],
-    ['Backsplash', ['Tiles / granite', 'Premium tile / quartz', 'Full-height quartz / stone']],
-    ['Handles', ['Basic (aluminium / SS)', 'Premium / profile handles', 'Designer / integrated']],
-    ['Lighting', ['Basic LED', 'Cove and profile lighting (selected)', 'Layered and designer lighting']],
-    ['Overall look', ['Clean and practical', 'Elegant and modern', 'Exclusive and customised']]
-  ],
-  /* Material finishes shown as samples */
-  finishes3: [
-    { name: 'Laminates (0.8 mm)', colors: ['#cfc8bf', '#a98b6a', '#8a8580'], points: ['Durable and cost-effective', 'Wide range of colours and woodgrains', 'Easy to maintain'] },
-    { name: 'Laminates (1 mm) / Acrylic', colors: ['#d9d6d1', '#b9b3ab', '#9d978f'], points: ['Thicker, more durable laminates', 'High-gloss or matte acrylic options', 'Better finish and look'] },
-    { name: 'Veneer / PU / Deco PU', colors: ['#7a4e2d', '#a8743f', '#c9a37a'], points: ['Natural wood veneer (walnut, oak, teak, ash)', 'Premium PU / Deco PU paint finish (matte, satin or high-gloss)', 'Custom textures: fluted, grooved, CNC panels'] }
-  ],
-  /* Room-wise material guide: [component, [Essential, Comfort, Luxury]] */
-  roomGuide: [
-    { key: 'kitchen', name: 'Kitchen', img: 'compare/kitchen', rows: [
-      ['Carcass', ['Pre-laminated / HDHMR', 'HDHMR / BWR plywood', 'Premium BWP plywood']],
-      ['Shutters', ['0.8 mm laminate', '1 mm laminate / acrylic', 'Veneer / PU / Deco PU / acrylic']],
-      ['Countertop', ['Standard granite', 'Premium granite / quartz', 'Quartz / premium stone']],
-      ['Backsplash', ['Tile / granite', 'Premium tile / quartz', 'Full-height quartz / stone']],
-      ['Hardware', ['Standard telescopic', 'Soft-close channels', 'Premium systems (Blum / Hafele)']],
-      ['Accessories', ['Basic baskets', 'Selected pull-outs, cutlery, bottle pull-out', 'Premium organisers, magic corner, pantry']]
-    ] },
-    { key: 'wardrobe', name: 'Wardrobe', img: 'compare/bedroom', rows: [
-      ['Carcass', ['Pre-laminated board', 'HDHMR / plywood', 'Premium plywood']],
-      ['Shutters', ['0.8 mm laminate', '1 mm laminate / PU / acrylic', 'Veneer / PU / Deco PU']],
-      ['Hinges and drawers', ['Standard', 'Soft-close', 'Premium soft-close']],
-      ['Handles', ['Basic', 'Premium / profile', 'Designer / integrated']],
-      ['Accessories', ['Hanging rod', 'Selected accessories', 'Pull-down hanger, tie, belt, trouser, jewellery organiser']],
-      ['Lighting', ['None', 'Optional', 'Sensor-based LED lighting']]
-    ] },
-    { key: 'living', name: 'Living / TV unit', img: 'compare/living', rows: [
-      ['TV unit finish', ['Laminate', '1 mm laminate / acrylic', 'Veneer / PU / Deco PU']],
-      ['Back panel', ['Laminate', 'Fluted / textured laminate', 'Veneer / stone / decorative panel']],
-      ['Storage', ['Basic', 'Enhanced', 'Customised']],
-      ['Glass shutters', ['Optional', 'Selected', 'Premium (tinted / reeded / fluted)']],
-      ['Lighting', ['Basic LED', 'Cove / profile (selected)', 'Integrated designer lighting']]
-    ] },
-    { key: 'bedroom', name: 'Bedroom', img: 'compare/bedroom', rows: [
-      ['Bed back panel', ['Laminate', 'Upholstered / laminate', 'Upholstered / veneer / PU']],
-      ['Bedside and dressing', ['Laminate', 'Laminate / acrylic', 'Veneer / PU / stone']],
-      ['Study table', ['Laminate', '1 mm laminate', 'Veneer / PU']],
-      ['Wardrobe (internal)', ['Basic', 'Selected', 'Premium accessories']],
-      ['Mirror and lighting', ['Standard', 'Bevelled / LED optional', 'Designer LED mirror / decorative lighting']]
-    ] }
-  ],
   /* Material price list: [material, unit, price in rupees, note]. Filled from the Materials tab of the price sheet. */
   materialPrices: [],
-  /* Other key materials */
-  otherMaterials: [
-    ['Doors and frames', ['Standard / laminate', 'Premium laminate', 'Veneer / PU / designer']],
-    ['Flooring', ['Existing / standard', 'Premium tiles', 'Large-format tiles / marble (optional)']],
-    ['Wall finish', ['Standard paint', 'Premium washable paint / wallpaper', 'Designer paint / veneer / stone']],
-    ['False ceiling', ['Basic gypsum', 'Multi-level gypsum', 'Designer ceiling']],
-    ['Lighting', ['Basic LED', 'Cove and profile (selected)', 'Layered and designer lighting']],
-    ['Glass and metal', ['Standard glass / aluminium', 'Toughened glass / premium profile', 'Tinted / fluted glass, brass / champagne metal']]
-  ],
-  /* Approved brands and partners */
-  brands: [
-    ['Laminates', 'Greenlam, Merino, Century Laminates, Royale Touche'],
-    ['Hardware', 'Hettich, Hafele, Blum, Ebco, Ozone'],
-    ['Acrylic / PU', 'Senosan, Rehau, ICA (PU finishes)'],
-    ['Countertops', 'AGL Quartz, Caesarstone, Kalinga Stone'],
-    ['Paints', 'Asian Paints, Berger, Nerolac']
-  ],
 
   /* ---------- Colours and finishes ---------- */
   codes: { paint: 'P', shutter: 'S', wood: 'W', fabric: 'F', metal: 'M', stone_b: 'G', stone_s: 'Q', stone_p: 'SS', floor: 'FL', tile: 'T' },
@@ -329,9 +261,9 @@ window.IC_CATALOG = {
     bed_k: { name: 'King bed with storage', unit: 'nos', r: [35000, 55000, 72000], spec: ['Laminate bed back panel, box storage', 'Upholstered / laminate back panel, hydraulic storage', 'Upholstered / veneer / PU back panel, hydraulic storage'] },
     bed_q: { name: 'Queen bed with storage', unit: 'nos', r: [30000, 50000, 65000], spec: ['Laminate bed back panel, box storage', 'Upholstered / laminate back panel, hydraulic storage', 'Upholstered / veneer / PU back panel, hydraulic storage'] },
     ceiling: { name: 'False ceiling', unit: 'sq ft', r: [90, 130, 220], spec: ['Basic gypsum', 'Multi-level gypsum with cove and profile lights', 'Designer ceiling'] },
-    sofa: { name: 'Sofa', unit: 'nos', r: [45000, 65000, 110000], spec: ['3-seater fabric sofa', '3+2 seater, premium fabric', 'Custom L-shaped sofa, velvet or boucle'] },
-    dining: { name: 'Dining table with chairs', unit: 'set', r: [35000, 75000, 120000], spec: ['4-seater, laminate top', '6-seater, veneer top, cushioned chairs', '6-seater, stone top, upholstered chairs'] },
-    lights: { name: 'Lighting', unit: 'points', r: [500, 900, 1800], spec: ['Basic LED', 'Cove and profile lighting', 'Layered and designer lighting'] }
+    sofa: { name: 'Sofa', unit: 'nos', r: [45000, 65000, 110000], spec: ['–', '–', '–'] },
+    dining: { name: 'Dining table with chairs', unit: 'set', r: [35000, 75000, 120000], spec: ['–', '–', '–'] },
+    lights: { name: 'Lighting', unit: 'points', r: [500, 900, 1800], spec: ['–', '–', '–'] }
   },
   rateGroups: [
     ['In every package', ['kit_cab', 'kit_top', 'kit_hw', 'kit_dado', 'tv', 'wardrobe', 'bed_k', 'bed_q', 'ceiling']],
@@ -393,10 +325,13 @@ window.IC_CATALOG = {
     master: { wardrobe: [null, 'False ceiling, wardrobe with loft and wall highlight', null] }
   },
   tierItemNames: { kit_top: [null, 'Kitchen countertop and dado', null] },
-  /* Notes per package with no price of their own. Empty text = not shown for that package. */
-  tierNotes: [
+  /* Items on the owner's material list that have no price in the price sheet. Shown with "–" as the price.
+     Per package: null = not in that package, '' = in the package with no description given. */
+  unpriced: [
     ['Workmanship', ['Level 1', '', 'Level 3, skilled team with more than 10 years of experience']],
-    ['Electrification', ['', '', 'Designer switches, premium finishes and smart options']]
+    ['Paint', ['', '', null]],
+    ['Door panelling', [null, '', null]],
+    ['Electrification', [null, null, 'Designer switches, premium finishes and smart options']]
   ],
   /* Extras the customer can add. Each is priced in the package chosen for that room. */
   extras: [

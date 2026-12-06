@@ -14,7 +14,7 @@
   const pad = n => String(n).padStart(2, '0');
   const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 
-  const BHK = CAT.bhk, STD_AREA = CAT.stdArea, TK = ['b', 's', 'p'], TIERS = CAT.tiers, MATERIALS = CAT.materials;
+  const BHK = CAT.bhk, STD_AREA = CAT.stdArea, TK = ['b', 's', 'p'], TIERS = CAT.tiers;
   const BOARDS = CAT.boards, ITEMS = CAT.items, ROOMS = CAT.rooms, ALT = CAT.alt;
   const SET = { gst: CAT.gst, fee: CAT.fee };
   const PRICES = Object.assign({ ready: Promise.resolve(), status: { source: 'built-in', offers: 0 } }, window.IC_PRICES || {});
@@ -61,6 +61,8 @@
   const tierOf = (c, key) => (c.roomTier && TK.indexOf(c.roomTier[key]) >= 0) ? c.roomTier[key] : c.tier;
   const tiersUsed = c => TK.filter(t => roomsFor(c).some(R => tierOf(c, R.key) === t));
   const uniformTier = c => { const u = tiersUsed(c); return u.length === 1 ? u[0] : null; };
+  /* owner-listed items with no price: [name, description] for the packages in use (highest package wins) */
+  const unpricedFor = ts => (CAT.unpriced || []).map(([k, v]) => { const t = ts.slice().reverse().find(x => v[TK.indexOf(x)] != null); return t ? [k, v[TK.indexOf(t)]] : null; }).filter(Boolean);
   const maxTier = c => { const u = tiersUsed(c); return u[u.length - 1] || c.tier; };
   const pkgLabel = c => { const u = uniformTier(c); return u ? TIERS[u].name : 'Mixed: ' + tiersUsed(c).map(t => TIERS[t].name).join(' and '); };
   const vizTier = (c, room) => tierOf(c, CAT.vizRooms[room].tierOf || room);
@@ -415,6 +417,13 @@
       (sendOn() ? '<p class="hint">By saving, you agree that InspaceCraft can call or message you about this estimate.</p>' : '') +
       '</form><div id="lead-result">' + resultHTML() + '</div><div class="reset-slot lead-reset">' + resetHTML() + '</div></section>';
   }
+  function unpricedHTML(c) {
+    const list = unpricedFor(tiersUsed(c));
+    if (!list.length) return '';
+    return '<details open><summary><span class="rn">Also included</span><span class="rs">–</span></summary>' +
+      '<div class="row hdr"><span>#</span><span>Item and specification</span><span class="r">Qty</span><span class="r">Rate</span><span class="r">Amount</span></div>' +
+      list.map(([k, d], i) => '<div class="row"><span class="num">' + (i + 1) + '</span><span class="item"><b>' + esc(k) + '</b><span class="spec">' + esc(d || '–') + '</span></span><span class="qty">–</span><span class="rate">' + (CFG.showRates ? '–' : '') + '</span><span class="amt">–</span></div>').join('') + '</details>';
+  }
   function stepEstimate(c) {
     const q = calc(c), B = BOARDS[c.board], T = TIERS[maxTier(c)], u = uniformTier(c);
     const today = new Date(), valid = new Date(today.getTime() + 15 * 864e5);
@@ -431,7 +440,7 @@
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
       '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
-      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p>' + (u ? (CAT.tierNotes || []).filter(n => n[1][TK.indexOf(u)]).map(n => '<p>' + esc(n[0] + ': ' + n[1][TK.indexOf(u)]) + '</p>').join('') : '') + '</div>' +
+      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p>' + (u ? unpricedFor([u]).filter(n => n[1]).map(n => '<p>' + esc(n[0] + ': ' + n[1]) + '</p>').join('') : '') + '</div>' +
       '<div><p class="gt">Your look</p><div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div></div>' +
       '</div>' +
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
@@ -445,7 +454,7 @@
         const n = TIERS[t].name, rn = { living: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom' }[r];
         return '<figure><img src="img/compare/' + r + '-' + n.toLowerCase() + '.webp" alt="' + rn + ' in the ' + n + ' package" loading="lazy"><figcaption>' + rn + (u ? '' : ' · ' + n) + '</figcaption></figure>';
       }).join('') + '</div><p class="hint">Sample photos of the package. Your design follows your chosen look.</p></div></div>' + scheduleHTML(c) +
-      '<h3 class="sec">What the estimate covers</h3><div class="boq">' + rooms + '</div>' +
+      '<h3 class="sec">What the estimate covers</h3><div class="boq">' + rooms + unpricedHTML(c) + '</div>' +
       '<div class="q-bottom"><div>' +
       '<h3 class="sec">Payment schedule</h3><div class="pay">' + CAT.pay.map(([p, l]) => '<div><b>' + p + '%</b><span>' + l + '</span><em>' + fmtINR(q.total * p / 100) + '</em></div>').join('') + '</div>' +
       '<h3 class="sec">Not included</h3><ul class="ticks">' + CAT.notIncluded.filter(x => x.indexOf('3D') < 0).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
@@ -523,8 +532,7 @@
     return '<div class="panel">' +
       '<div class="p-head"><div><p class="gt">Packages, materials and services</p><h2>Know your materials and services</h2><p class="lead">Essential, Comfort and Luxury side by side for your ' + BHK[c.bhk] + ' of ' + fmtNum(qs[0].area) + ' sq ft with the extras you picked. Prices include GST.</p></div></div>' +
       '<h3 class="sec">Package comparison at a glance</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
-      MATERIALS.map(([k, v]) => '<tr><th scope="row">' + k + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + v[i] + '</td>').join('') + '</tr>').join('') +
-      (CAT.tierNotes || []).map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + (v[i] ? esc(v[i]) : '-') + '</td>').join('') + '</tr>').join('') +
+      (CAT.unpriced || []).map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + (v[i] == null ? 'Not included' : v[i] ? esc(v[i]) : '–') + '</td>').join('') + '</tr>').join('') +
       '<tr><th scope="row">Warranty</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].warranty + '</td>').join('') + '</tr>' +
       '<tr><th scope="row">Ready in</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].days + ' days</td>').join('') + '</tr>' +
       '</tbody></table></div>' +
@@ -557,28 +565,12 @@
   }
 
   /* ---------------- page: same room in each package ---------------- */
-  /* which package each room of the material guide follows in this estimate */
-  const GUIDE_TIER = { kitchen: 'kitchen', wardrobe: 'master', living: 'living', bedroom: 'master' };
-  function guideTable(rows, u) {
-    const sel = t => u === t ? ' class="sel"' : '';
-    return '<div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col">Component</th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
-      rows.map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + esc(v[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-  }
   function materialsMoreHTML(c, u) {
-    const g = CAT.roomGuide.find(r => r.key === state.guideKey) || CAT.roomGuide[0];
-    const gt = tierOf(c, GUIDE_TIER[g.key] || g.key);
-    return '<h3 class="sec">Material finishes</h3><div class="fin3">' + CAT.finishes3.map((f, i) =>
-      '<article class="fin' + (u === TK[i] ? ' is-sel' : '') + '"><div class="fin-sw">' + f.colors.map(h => '<i style="background:' + h + '"></i>').join('') + '</div>' +
-      '<div><p class="gt">' + TIERS[TK[i]].name + '</p><h4>' + esc(f.name) + '</h4><ul class="ticks">' + f.points.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div></article>').join('') + '</div>' +
-      '<div class="same-room" id="guide"><h3 class="sec">Room-wise material guide</h3>' +
-      '<div class="seg" role="group" aria-label="Room">' + CAT.roomGuide.map(r => '<button type="button" class="opt" data-act="guidekey" data-v="' + r.key + '" aria-pressed="' + (r.key === g.key) + '">' + esc(r.name) + '</button>').join('') + '</div>' +
-      '<div class="guide"><figure class="guide-pic"><figcaption>' + tpill(gt) + ' Your package for this room</figcaption><img src="img/' + g.img + '-' + TIERS[gt].name.toLowerCase() + '.webp" alt="' + esc(g.name + ' in the ' + TIERS[gt].name + ' package') + '" loading="lazy"></figure>' +
-      guideTable(g.rows, gt) + '</div></div>' +
-      '<h3 class="sec">Other key materials</h3>' + guideTable(CAT.otherMaterials, u) +
+    return ''+
       ((CAT.materialPrices || []).length ? '<h3 class="sec">Material price list</h3><div class="tbl-wrap"><table class="cmp brands"><thead><tr><th scope="col">Material</th><th scope="col">Price</th></tr></thead><tbody>' +
         CAT.materialPrices.map(([n, un, p, note]) => '<tr><th scope="row">' + esc(n) + (note ? '<br><span class="hint">' + esc(note) + '</span>' : '') + '</th><td>' + fmtINR(p) + (un ? ' per ' + esc(un) : '') + '</td></tr>').join('') +
         '</tbody></table></div><p class="hint">Indicative material rates, before labour and GST. Your final quote depends on sizes and the finish you choose.</p>' : '') +
-      '<h3 class="sec">Approved brands and partners</h3><div class="tbl-wrap"><table class="cmp brands"><tbody>' + CAT.brands.map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('') + '</tbody></table></div>';
+      '';
   }
   /* page: the same room in Essential, Comfort and Luxury, with photos (open to everyone) */
   function pageRooms() {
@@ -794,24 +786,19 @@
       });
       y += 2;
     });
+    { const list = unpricedFor(tiersUsed(c));
+      if (list.length) {
+        ensure(14); font('bold', 9.5); col(INK); doc.text((q.rooms.length + 1) + '. Also included', X.item, y); doc.text('–', X.amt, y, { align: 'right' });
+        y += 1.8; doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, PW - M, y); y += 4.2;
+        list.forEach(([k, d]) => { ensure(9); font('normal', 9); col(INK); doc.text(k, X.item + 3, y); doc.text('–', X.qty, y, { align: 'right' }); if (CFG.showRates) doc.text('–', X.rate, y, { align: 'right' }); doc.text('–', X.amt, y, { align: 'right' });
+          font('normal', 7.6); col(MUTE); doc.text(doc.splitTextToSize(d || '–', X.qty - X.item - 30), X.item + 3, y + 3.6); y += 7.8; });
+        y += 2;
+      } }
     ensure(32);
     doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.line(PW - M - 92, y - 2, PW - M, y - 2); y += 3;
     const tl = (label, val, big) => { font(big ? 'bold' : 'normal', big ? 11 : 9.5); col(INK); doc.text(label, PW - M - 92, y); doc.text(val, X.amt, y, { align: 'right' }); y += big ? 7.5 : 5.6; };
     tl('Subtotal', fmtRs(q.subtotal)); tl('Design and project management', q.fee ? fmtRs(q.fee) : 'Included'); tl('GST ' + SET.gst + '%', fmtRs(q.gst)); tl('Estimated total', fmtRs(q.total), true);
     y += 3;
-    heading('Materials in your package');
-    CAT.roomGuide.forEach(g => {
-      const gt = tierOf(c, GUIDE_TIER[g.key] || g.key);
-      ensure(10 + g.rows.length * 4.4);
-      font('bold', 9); col(INK); doc.text(g.name + '  ·  ' + TIERS[gt].name, M + 2, y); y += 4.6;
-      g.rows.forEach(([k, v]) => {
-        font('normal', 8.4); const ls = doc.splitTextToSize(v[TK.indexOf(gt)], CW - 62);
-        ensure(ls.length * 4); col(MUTE); doc.text(k, M + 4, y); col(INK); doc.text(ls, M + 60, y); y += ls.length * 4 + 0.4;
-      });
-      y += 1.5;
-    });
-    { const lines = CAT.brands.map(([k, v]) => k + ': ' + v); ensure(8); font('bold', 9); col(INK); doc.text('Approved brands', M + 2, y); y += 4.6;
-      lines.forEach(l => { font('normal', 8.4); col(INK); ensure(4.4); doc.text(l, M + 4, y); y += 4.2; }); y += 2; }
     heading('Colours and finishes in your look');
     vizRoomsFor(c).forEach(room => {
       const R = CAT.vizRooms[room];
@@ -1101,7 +1088,6 @@ function json_(o) {
       case 'choosetier': setTier(c, v); persist(); render(); toast(TIERS[v].name + ' selected for every room'); break;
       case 'mtier': state.mtier = v; renderStudio(); break;
       case 'qtier': setTier(c, v); persist(); renderStudio(); break;
-      case 'guidekey': { const gr = $('#guide'), top = gr ? gr.getBoundingClientRect().top : 0; state.guideKey = v; render(); const n = $('#guide'); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); break; }
       case 'roomkey': { const sr = $('#same-room'), top = sr ? sr.getBoundingClientRect().top : 0; state.roomKey = v; render(); const n = $('#same-room'); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); break; }
       case 'reqboard': state.req.board = v; state.req.tier = BOARDS[v].tier; goView('request'); break;
       case 'idea': { const t = $('#r-prompt'); state.req.prompt = (state.req.prompt.trim() ? state.req.prompt.trim().replace(/[.,]?$/, ', ') : '') + v.toLowerCase(); if (t) { t.value = state.req.prompt; t.focus(); } break; }
