@@ -5497,3 +5497,14 @@ a.modify-btn:hover{color:#fff;background:#d7181f;transform:translateY(-3px)}
 .estimate-cards .modify-row{display:none}
 .image-slider .slide-label{position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:999px}
 @media(max-width:768px){.estimate-edit{padding:20px}.estimate-sub{margin-bottom:24px}a.modify-btn{margin-top:32px;padding:15px 30px}}
+
+/* (i) button with false ceiling details on the estimate page */
+.info-tip{position:relative;display:inline-block;margin-left:6px;vertical-align:middle}
+.info-btn{width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;font:600 11px/16px Georgia,serif;font-style:italic;cursor:pointer;padding:0;opacity:.8}
+.info-btn:hover,.info-btn[aria-expanded="true"]{opacity:1;background:#e11d2a;border-color:#e11d2a;color:#fff}
+.info-pop{position:fixed;z-index:1000;background:#fff;color:#2a2420;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:left;font-size:13px;font-weight:400;line-height:1.45;text-transform:none;letter-spacing:0;display:grid;gap:4px}
+.info-pop strong{font-size:14px}
+.info-pop small{color:#6b6259;font-size:12px}
+.info-pop .info-line,.info-pop strong{display:block;color:#2a2420 !important;font-size:13px;font-weight:400}
+.info-pop strong{font-weight:700;font-size:14px}
+.info-pop small{display:block;color:#6b6259 !important;font-size:12px !important}

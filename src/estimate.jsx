@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import "./App.css";
-import EstCard from "./estcar";
+import EstCard, { CeilingInfo } from "./estcar";
 import Navbar from "./navbar";
 import Feet from "./feet";
 import { useCatalog, estimateFor, BHK_OPTIONS, PURPOSE_OPTIONS, studioLink } from "./estimateData";
@@ -69,7 +69,7 @@ function Estimate() {
               <div className="estimate-item">
                 <img src="/bed36.png" alt="" />
                 <div>
-                  <h3>Other Interiors</h3>
+                  <h3>Other Interiors <CeilingInfo cat={cat} /></h3>
                   <span>( {otherUnits} Units )</span>
                 </div>
               </div>

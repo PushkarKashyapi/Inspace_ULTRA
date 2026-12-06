@@ -1,4 +1,5 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import "./App.css";
 import { TIER_KEYS, estimateFor, lakh, studioLink } from "./estimateData";
 
@@ -8,9 +9,49 @@ const TIER_INFO = {
   p: { name: "Luxury Interiors", file: "luxury" },
 };
 const ROOMS = ["living", "kitchen", "bedroom"];
+const TIER_INDEX = { b: 0, s: 1, p: 2 };
+
+/* The (i) button next to "Other": what the false ceiling includes, from the studio's package text and price sheet. */
+export function CeilingInfo({ cat, tierKey }) {
+  const [pos, setPos] = useState(null);
+  const open = !!pos;
+  /* the note is placed on the screen under the button, so a card's edge never cuts it off; it closes on scroll */
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => setPos(null);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => { window.removeEventListener("scroll", close); window.removeEventListener("resize", close); };
+  }, [open]);
+  const toggle = (e) => {
+    if (open) { setPos(null); return; }
+    const r = e.currentTarget.getBoundingClientRect(), w = Math.min(260, window.innerWidth - 24);
+    setPos({ top: r.bottom + 8, left: Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12)), width: w });
+  };
+  if (!cat || !cat.items || !cat.items.ceiling) return null;
+  const spec = (t) => {
+    const i = TIER_INDEX[t], room = cat.roomSpecs && cat.roomSpecs.living && cat.roomSpecs.living.ceiling;
+    return (room && room[i]) || cat.items.ceiling.spec[i];
+  };
+  const keys = tierKey ? [tierKey] : TIER_KEYS;
+  return (
+    <span className="info-tip">
+      <button type="button" className="info-btn" aria-expanded={open} aria-label="About the false ceiling" onClick={toggle}>i</button>
+      {open && createPortal((
+        <span className="info-pop" role="note" style={pos}>
+          <strong>False ceiling</strong>
+          {keys.map((t) => (
+            <span key={t} className="info-line">{tierKey ? "" : cat.tiers[t].name + ": "}{spec(t)}</span>
+          ))}
+          <small>{cat.ceilingNote || "Included in the living room and dining area only."}</small>
+        </span>
+      ), document.body)}
+    </span>
+  );
+}
 const ROOM_NAMES = { living: "Living room", kitchen: "Kitchen", bedroom: "Bedroom" };
 
-function EstimateCard({ tierKey, est, subtitle, popular, bhk, purpose }) {
+function EstimateCard({ cat, tierKey, est, subtitle, popular, bhk, purpose }) {
   const [current, setCurrent] = useState(0);
   const info = TIER_INFO[tierKey];
   const images = ROOMS.map((r) => "/studio/img/compare/" + r + "-" + info.file + ".webp");
@@ -53,7 +94,7 @@ function EstimateCard({ tierKey, est, subtitle, popular, bhk, purpose }) {
             <div className="estimate-feature">
               <img src={item.icon} alt="" />
               <div>
-                <span>{item.title}</span>
+                <span>{item.title}{item.title === "Other" && <CeilingInfo cat={cat} tierKey={tierKey} />}</span>
                 <strong>{item.price}</strong>
               </div>
             </div>
@@ -75,6 +116,7 @@ function EstCard({ cat, error, bhk, purpose }) {
         {TIER_KEYS.map((t) => (
           <EstimateCard
             key={t}
+            cat={cat}
             tierKey={t}
             est={cat ? estimateFor(cat, bhk, t) : null}
             subtitle={cat ? cat.tiers[t].tag : ""}

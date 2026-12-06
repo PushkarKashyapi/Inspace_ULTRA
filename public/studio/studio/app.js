@@ -114,10 +114,10 @@
   const boardsOf = t => Object.keys(BOARDS).filter(k => BOARDS[k].tier === t);
 
   /* ---------------- the customer's choices (kept on this device) ---------------- */
-  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board', 'boardPicked', 'firstHome', 'distance', 'distKm', 'floorPlan', 'floorPlanName'];
+  const SAVE_FIELDS = ['name', 'mobile', 'email', 'society', 'callTime', 'message', 'locality', 'bhk', 'area', 'purpose', 'possession', 'family', 'extras', 'roomTier', 'priorities', 'tier', 'board', 'boardPicked', 'firstHome', 'distance', 'distKm', 'floorPlan', 'floorPlanName', 'propType', 'familySize'];
   const DEFAULT_BOARD = BOARDS.n1 ? 'n1' : Object.keys(BOARDS)[0];
   function normalize(d) {
-    const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', locality: 'Kokar', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], extras: {}, roomTier: {}, priorities: [], tier: 's', board: DEFAULT_BOARD, firstHome: false, distance: '', distKm: null, floorPlan: '', floorPlanName: '' }, d || {});
+    const c = Object.assign({ name: '', mobile: '', email: '', society: '', callTime: CALL_TIMES[0], message: '', locality: 'Kokar', bhk: 1, area: 900, purpose: 'Move in', possession: 'Within 3 months', family: [], extras: {}, roomTier: {}, priorities: [], tier: 's', board: DEFAULT_BOARD, firstHome: false, distance: '', distKm: null, floorPlan: '', floorPlanName: '', propType: 'Flat', familySize: '' }, d || {});
     c.extras = Object.assign({}, CAT.defaultExtras, c.extras || {});
     c.boardPicked = c.boardPicked === true;
     if (!BOARDS[c.board]) c.board = DEFAULT_BOARD;
@@ -133,6 +133,8 @@
     ['name', 'mobile', 'email', 'society', 'message', 'floorPlanName'].forEach(k => { c[k] = String(c[k] || ''); });
     c.firstHome = c.firstHome === true;
     if (CAT.distances.indexOf(c.distance) < 0) c.distance = '';
+    if (CAT.propertyTypes.indexOf(c.propType) < 0) c.propType = CAT.propertyTypes[0];
+    if (CAT.familySizes.indexOf(c.familySize) < 0) c.familySize = '';
     c.distKm = typeof c.distKm === 'number' && isFinite(c.distKm) ? c.distKm : null;
     c.floorPlan = /^data:image\/(jpeg|png);base64,/.test(c.floorPlan || '') ? c.floorPlan : '';
     return c;
@@ -206,39 +208,42 @@
   }
   function stepHome(c) {
     const staff = isStaff();
-    const kmNote = c.distKm != null ? 'About ' + c.distKm + ' km from our office in a straight line, from your location.' : 'Pick one, or use your location.';
+    const kmNote = c.distKm != null ? 'About ' + c.distKm + ' km from our office, measured in a straight line from your location.' : 'Select a range, or use your current location.';
+    const opt = (list, v, blank) => (blank ? '<option value=""' + (v ? '' : ' selected') + '>' + esc(blank) + '</option>' : '') + list.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
     return '<div class="panel">' +
-      (state.restored ? '<div class="note ok"><div><b>Welcome back.</b> Your choices are as you left them on this device.</div><div class="reset-slot">' + resetHTML() + '</div></div>' : '') +
-      '<div class="p-head"><div><h2>' + (staff ? 'Client details' : 'Tell us about you and your home') + '</h2><p class="lead">' + (staff ? 'Demo mode. Fill in what the client tells you. Name and mobile are optional in a demo.' : 'It takes a minute. Your estimate updates as you go, and nothing is sent until you save your PDF.') + '</p></div></div>' +
+      (state.restored ? '<div class="note ok"><div><b>Welcome back.</b> Your details have been restored on this device.</div><div class="reset-slot">' + resetHTML() + '</div></div>' : '') +
+      '<div class="p-head"><div><h2>Client details</h2><p class="lead">' + (staff ? 'Enter the details shared by the client. Name and mobile number are optional for a demo.' : 'Share a few details about your home. Your estimate updates as you go, and nothing is sent until you save your PDF.') + '</p></div></div>' +
       '<form class="stack" novalidate>' +
       '<div class="fgrid three">' +
-      lf('name', 'Full name' + (staff ? ' (optional)' : ''), 'text', 'name', c.name, 'Your name') +
-      lf('mobile', 'Mobile number' + (staff ? ' (optional)' : ''), 'tel', 'tel', c.mobile, '10-digit mobile', 'tel') +
-      lf('email', 'Email (optional)', 'email', 'email', c.email, 'name@example.com', 'email') +
+      lf('name', 'Full name' + (staff ? ' (optional)' : ''), 'text', 'name', c.name, 'Enter full name') +
+      lf('mobile', 'Mobile number' + (staff ? ' (optional)' : ''), 'tel', 'tel', c.mobile, '10-digit mobile number', 'tel') +
+      lf('email', 'Email address (optional)', 'email', 'email', c.email, 'name@example.com', 'email') +
       '</div>' +
       '<div class="fgrid">' +
-      lf('society', 'Society or building (optional)', 'text', 'address-line1', c.society, 'Building and tower') +
-      '<div class="field"><label for="l-callTime">Best time to call</label>' + selectHTML('l-callTime', CALL_TIMES, c.callTime, 'data-lf="callTime"') + '</div>' +
+      lf('society', 'Project or building name (optional)', 'text', 'address-line1', c.society, 'Building name and tower') +
+      '<div class="field"><label for="f-familySize">Number of family members</label><select id="f-familySize" data-f="familySize">' + opt(CAT.familySizes, c.familySize, 'Select') + '</select></div>' +
       '</div>' +
-      '<div class="field"><label for="l-message">Anything else? (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: a study corner in the living room">' + esc(c.message) + '</textarea></div>' +
-      '<label class="chk"><input type="checkbox" data-act="firsthome"' + (c.firstHome ? ' checked' : '') + '><span>Is this your first home?</span></label>' +
-      '<div class="field"><span class="lbl">How far is your home from our office in Kokar?</span><div class="seg">' + CAT.distances.map(x => '<button type="button" class="opt" data-act="dist" data-v="' + esc(x) + '" aria-pressed="' + (c.distance === x) + '">' + esc(x) + '</button>').join('') +
-      '<button type="button" class="opt gps" data-act="gps"' + (state.gps === 'busy' ? ' disabled' : '') + '>' + (state.gps === 'busy' ? 'Finding you…' : '◎ Use my location') + '</button></div>' +
-      '<p class="hint" id="gps-msg">' + esc(state.gps && state.gps !== 'busy' ? state.gps : kmNote) + ' It does not change the price.</p></div>' +
-      '<div class="field"><span class="lbl">Your home</span><div class="seg">' + BHK.map((x, i) => '<button type="button" class="opt" data-act="bhk" data-v="' + i + '" aria-pressed="' + (c.bhk === i) + '">' + x + '</button>').join('') + '</div></div>' +
+      '<div class="field"><span class="lbl">Property type</span><div class="seg">' + CAT.propertyTypes.map(x => '<button type="button" class="opt" data-act="ptype" data-v="' + esc(x) + '" aria-pressed="' + (c.propType === x) + '">' + esc(x) + '</button>').join('') + '</div></div>' +
+      '<div class="field"><span class="lbl">Configuration</span><div class="seg">' + BHK.map((x, i) => '<button type="button" class="opt" data-act="bhk" data-v="' + i + '" aria-pressed="' + (c.bhk === i) + '">' + x + '</button>').join('') + '</div></div>' +
       '<div class="fgrid three">' +
-      field('area', 'Carpet area (sq ft)', '<input id="f-area" data-f="area" type="number" min="200" max="6000" step="10" inputmode="numeric" value="' + c.area + '"><p class="hint">Typical ' + BHK[c.bhk] + ': ' + fmtNum(STD_AREA[c.bhk]) + ' sq ft. Not sure? Keep the typical size.</p>') +
+      field('area', 'Carpet area (sq ft)', '<input id="f-area" data-f="area" type="number" min="200" max="6000" step="10" inputmode="numeric" value="' + c.area + '"><p class="hint">Typical ' + BHK[c.bhk] + ': ' + fmtNum(STD_AREA[c.bhk]) + ' sq ft. If unsure, keep the typical size.</p>') +
       field('locality', 'Locality', selectHTML('f-locality', CAT.localities, c.locality, 'data-f="locality"')) +
-      field('possession', 'When do you get the keys?', selectHTML('f-possession', CAT.possession, c.possession, 'data-f="possession"')) +
+      field('possession', 'Expected possession', selectHTML('f-possession', CAT.possession, c.possession, 'data-f="possession"')) +
       '</div>' +
-      '<div class="field"><span class="lbl">This home is to</span><div class="seg">' + CAT.purpose.map(x => '<button type="button" class="opt" data-act="purpose" data-v="' + x + '" aria-pressed="' + (c.purpose === x) + '">' + x + '</button>').join('') + '</div></div>' +
-      '<div class="field"><span class="lbl">Who is in your family, or who are you planning this home for?</span><div class="seg">' + CAT.family.map(x => chip('family', x, c.family.indexOf(x) >= 0)).join('') + '</div></div>' +
+      '<div class="fgrid">' +
+      '<div class="field"><label for="f-distance">Distance from our Kokar office</label><select id="f-distance" data-f="distance">' + opt(CAT.distances, c.distance, 'Select distance') + '</select>' +
+      '<p class="hint" id="gps-msg">' + esc(state.gps && state.gps !== 'busy' ? state.gps : kmNote) + ' This does not affect the price.</p></div>' +
+      '<div class="field"><span class="lbl">Or detect it</span><div class="seg"><button type="button" class="opt gps" data-act="gps"' + (state.gps === 'busy' ? ' disabled' : '') + '>' + (state.gps === 'busy' ? 'Locating…' : '◎ Use current location') + '</button></div></div>' +
+      '</div>' +
+      '<label class="chk"><input type="checkbox" data-act="firsthome"' + (c.firstHome ? ' checked' : '') + '><span>This is the client’s first home</span></label>' +
       '<div class="field"><span class="lbl">Floor plan (optional)</span>' +
       (c.floorPlan
-        ? '<div class="fp"><img src="' + c.floorPlan + '" alt="Your floor plan"><div><b>' + esc(c.floorPlanName || 'Floor plan') + '</b><p class="hint">Added to your PDF so our designer can see your layout.</p><div class="row-btns"><label class="btn ghost sm fp-btn">Replace<input type="file" accept="image/png,image/jpeg" data-fp="1" class="sr"></label><button type="button" class="link" data-act="fpdel">Remove</button></div></div></div>'
-        : '<label class="fp-drop"><input type="file" accept="image/png,image/jpeg" data-fp="1" class="sr"><b>' + (state.fpBusy ? 'Adding your floor plan…' : 'Upload a photo of your floor plan') + '</b><span class="hint">PNG or JPEG. Skip this if you do not have one.</span></label>') +
+        ? '<div class="fp"><img src="' + c.floorPlan + '" alt="Floor plan"><div><b>' + esc(c.floorPlanName || 'Floor plan') + '</b><p class="hint">Included in the PDF so our designer can review the layout.</p><div class="row-btns"><label class="btn ghost sm fp-btn">Replace<input type="file" accept="image/png,image/jpeg" data-fp="1" class="sr"></label><button type="button" class="link" data-act="fpdel">Remove</button></div></div></div>'
+        : '<label class="fp-drop"><input type="file" accept="image/png,image/jpeg" data-fp="1" class="sr"><b>' + (state.fpBusy ? 'Uploading floor plan…' : 'Upload a floor plan') + '</b><span class="hint">PNG or JPEG. Optional.</span></label>') +
       '<p class="err" id="fp-err" hidden></p></div>' +
-      '<div class="matters"><h3 class="gt">What matters to you the most</h3><div class="seg">' + CAT.priorities.map(p => chip('priorities', p, c.priorities.indexOf(p) >= 0)).join('') + '</div><p class="hint mt">Our designer reads these before calling you. They do not change the price.</p></div>' +
+      '<div class="matters"><h3 class="gt">What matters most to you</h3><div class="seg">' + CAT.priorities.map(p => chip('priorities', p, c.priorities.indexOf(p) >= 0)).join('') + '</div>' +
+      '<div class="field mt"><label for="l-message">Other requirements (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: a study corner in the living room, extra storage in the kitchen">' + esc(c.message) + '</textarea></div>' +
+      '<p class="hint mt">Our designer reviews these before the call. They do not affect the price.</p></div>' +
       '</form>' + navRow(1) + '</div>';
   }
   function validateClient() {
@@ -263,7 +268,7 @@
     state.gps = 'busy'; renderStudio();
     navigator.geolocation.getCurrentPosition(pos => {
       const km = Math.round(kmBetween(CFG.office, { lat: pos.coords.latitude, lng: pos.coords.longitude }) * 10) / 10;
-      c.distKm = km; c.distance = km <= 7 ? CAT.distances[0] : km <= 20 ? CAT.distances[1] : km <= 25 ? CAT.distances[2] : CAT.distances[3];
+      c.distKm = km; c.distance = km <= 7 ? CAT.distances[0] : km <= 20 ? CAT.distances[1] : km <= 50 ? CAT.distances[2] : CAT.distances[3];
       state.gps = ''; persist(); if (onStep1()) renderStudio();
     }, err => {
       state.gps = err && err.code === 1 ? 'Location permission was not given. Pick a distance instead.' : 'We could not find your location. Pick a distance instead.';
@@ -295,7 +300,9 @@
       const t = tierOf(c, R.key), r = q.rooms.find(x => x.key === R.key);
       const names = [];
       R.lines.forEach(([id, qty, extra]) => { if (qty[b] && (!extra || c.extras[extra])) { const n = ITEMS[id].name; if (names.indexOf(n) < 0) names.push(n); } });
-      return '<div class="rp-row"><div class="rp-name"><b>' + esc(R.name) + '</b><span>' + esc(names.join(', ')) + '</span></div>' +
+      /* each item with the description for the package picked for this room (from the owner's sheet) */
+      const desc = r ? '<ul class="rp-spec">' + r.lines.map(l => '<li><b>' + esc(l.name) + ':</b> ' + esc(l.spec) + '</li>').join('') + '</ul>' : '<span>' + esc(names.join(', ')) + '</span>';
+      return '<div class="rp-row"><div class="rp-name"><b>' + esc(R.name) + '</b>' + desc + '</div>' +
         '<label class="sr" for="rt-' + R.key + '">Package for ' + esc(R.name) + '</label>' +
         '<select id="rt-' + R.key + '" class="rp-sel t-' + t + '" data-rt="' + R.key + '">' + TK.map(x => '<option value="' + x + '"' + (x === t ? ' selected' : '') + '>' + TIERS[x].name + '</option>').join('') + '</select>' +
         '<span class="rp-amt">' + (r ? fmtINR(r.sub) : '') + '</span></div>';
@@ -411,7 +418,7 @@
       '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your estimate</h2><p class="lead">Complete home interiors · ' + esc(pkgLabel(c)) + '</p></div></div>' +
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
-      '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
+      '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
       '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p>' + (u ? (CAT.tierNotes || []).filter(n => n[1][TK.indexOf(u)]).map(n => '<p>' + esc(n[0] + ': ' + n[1][TK.indexOf(u)]) + '</p>').join('') : '') + '</div>' +
       '<div><p class="gt">Your look</p><div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div></div>' +
       '</div>' +
@@ -420,7 +427,12 @@
       '<p class="hint mt">This estimate uses standard sizes for a ' + BHK[c.bhk] + '. Your final quote follows a free site visit and measurement.</p>' +
       '<div class="q-switch"><span>Every room in one package:</span>' + TK.map(t => '<button type="button" class="opt" data-act="qtier" data-v="' + t + '" aria-pressed="' + (u === t) + '">' + TIERS[t].name + ' · ' + fmtL(calc(c, t).total) + '</button>').join('') + '<button type="button" class="link" data-act="tostep" data-step="2">Change room by room</button></div>' +
       leadHTML(c) +
-      '<h3 class="sec">Your look: ' + esc(B.name) + '</h3><a class="q-mb" href="#board-' + c.board + '">' + collageHTML(c.board) + '</a>' + scheduleHTML(c) +
+      '<div class="q-vis"><div class="q-vis-mb"><h3 class="sec">Your look: ' + esc(B.name) + '</h3><a class="q-mb" href="#board-' + c.board + '">' + collageHTML(c.board) + '</a></div>' +
+      '<div class="q-vis-pkg"><h3 class="sec">Your package' + (u ? ': ' + TIERS[u].name : '') + '</h3><div class="q-pkg">' +
+      (u ? ['living', 'kitchen', 'bedroom'].map(r => [r, u]) : tiersUsed(c).map(t => ['living', t])).map(([r, t]) => {
+        const n = TIERS[t].name, rn = { living: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom' }[r];
+        return '<figure><img src="img/compare/' + r + '-' + n.toLowerCase() + '.webp" alt="' + rn + ' in the ' + n + ' package" loading="lazy"><figcaption>' + rn + (u ? '' : ' · ' + n) + '</figcaption></figure>';
+      }).join('') + '</div><p class="hint">Sample photos of the package. Your design follows your chosen look.</p></div></div>' + scheduleHTML(c) +
       '<h3 class="sec">What the estimate covers</h3><div class="boq">' + rooms + '</div>' +
       '<div class="q-bottom"><div>' +
       '<h3 class="sec">Payment schedule</h3><div class="pay">' + CAT.pay.map(([p, l]) => '<div><b>' + p + '%</b><span>' + l + '</span><em>' + fmtINR(q.total * p / 100) + '</em></div>').join('') + '</div>' +
@@ -441,7 +453,7 @@
     const B = BOARDS[c.board], totals = TK.map(t => calc(c, t).total), max = Math.max.apply(null, totals), q = calc(c), u = uniformTier(c);
     return '<div class="sum">' +
       '<p class="gt"><span>Your home</span><span class="badge ok">Kept on this device</span></p>' +
-      '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p></div>' +
+      '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p></div>' +
       (c.boardPicked
         ? '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>'
         : '<div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '</div>') +
@@ -724,7 +736,7 @@
     y += 21; doc.setDrawColor(231, 28, 36); doc.setLineWidth(0.8); doc.line(M, y, PW - M, y); y += 7;
     const party = (x, label, lines) => { font('bold', 7.5); col(MUTE); doc.text(label.toUpperCase(), x, y); lines.filter(Boolean).forEach((l, i) => { font(i === 0 ? 'bold' : 'normal', 9.5); col(INK); doc.text(doc.splitTextToSize(String(l), CW / 3 - 4)[0] || '', x, y + 5 + i * 4.6); }); };
     party(M, 'Prepared for', [c.name || 'Customer', c.mobile, c.email, (c.society ? c.society + ', ' : '') + c.locality + ', Ranchi']);
-    party(M + CW / 3, 'Home', [BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft', c.purpose + ' · ' + c.possession, [c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · '), c.family.join(', ')]);
+    party(M + CW / 3, 'Home', [BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft', c.propType + ' · ' + c.possession, [c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · '), c.familySize ? 'Family members: ' + c.familySize : '']);
     party(M + 2 * CW / 3, 'Package and look', [pkgLabel(c), 'Look: ' + Bd.name, 'Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '')]);
     y += 25;
     doc.setFillColor(253, 240, 240); doc.roundedRect(M, y, CW, 16, 2, 2, 'F');
@@ -825,11 +837,11 @@
     const colours = vizRoomsFor(c).map(room => CAT.vizRooms[room].label + ': ' + CAT.vizRooms[room].slots.map(s => { const r = resolve(c.board, vizTier(c, room), room, s); return slotLabel(room, s) + ' ' + r.name + (r.finishName ? ' (' + r.finishName + ')' : ''); }).join('; ')).join(' | ');
     return {
       quoteNo: state.quoteNo, name: c.name.trim(), mobile: c.mobile.trim(), email: c.email.trim(), society: c.society.trim(),
-      locality: c.locality, home: BHK[c.bhk], area: q.area, purpose: c.purpose, possession: c.possession,
+      locality: c.locality, home: BHK[c.bhk], area: q.area, purpose: c.purpose, propType: c.propType, possession: c.possession,
       firstHome: c.firstHome ? 'Yes' : 'No', distance: distText(c), entry: entryLabel(),
-      family: c.family.join(', '), priorities: c.priorities.join(', '), extras: CAT.extras.filter(x => c.extras[x.key]).map(x => x.name).join(', '),
+      family: c.familySize, priorities: c.priorities.join(', '), extras: CAT.extras.filter(x => c.extras[x.key]).map(x => x.name).join(', '),
       package: pkgLabel(c), roomPackages: roomsFor(c).map(R => R.name + ': ' + TIERS[tierOf(c, R.key)].name).join(', '), look: B.name, total: Math.round(q.total), subtotal: Math.round(q.subtotal), gst: Math.round(q.gst),
-      colours, callTime: c.callTime, message: c.message.trim().slice(0, 1000),
+      colours, message: c.message.trim().slice(0, 1000),
       floorPlanName: c.floorPlan ? (c.floorPlanName || 'floor-plan.jpg') : '', floorPlanBase64: c.floorPlan ? c.floorPlan.split(',')[1] : '',
       pdfName, pdfBase64: pdfBase64 || '', source: location.href.split('#')[0], website: honeypot || ''
     };
@@ -898,9 +910,9 @@ const COLUMNS = [
   ['submittedAt', 'Submitted at'], ['quoteNo', 'Estimate no.'], ['name', 'Name'], ['mobile', 'Mobile'], ['email', 'Email'],
   ['society', 'Society or building'], ['locality', 'Locality'], ['home', 'Home'], ['area', 'Carpet area (sq ft)'], ['purpose', 'Purpose'],
   ['possession', 'Possession'], ['firstHome', 'First home'], ['distance', 'Distance from office'], ['entry', 'Started by'],
-  ['family', 'Family or planning for'], ['priorities', 'What matters most'], ['extras', 'Additionally wanted'],
+  ['propType', 'Property type'], ['family', 'Family members'], ['priorities', 'What matters most'], ['extras', 'Additionally wanted'],
   ['package', 'Package'], ['roomPackages', 'Package by room'], ['look', 'Look'], ['total', 'Estimated total (Rs.)'], ['subtotal', 'Subtotal (Rs.)'], ['gst', 'GST (Rs.)'],
-  ['colours', 'Colours and finishes'], ['callTime', 'Best time to call'], ['message', 'Message'], ['floorPlan', 'Floor plan'], ['pdf', 'PDF'], ['source', 'Page']
+  ['colours', 'Colours and finishes'], ['message', 'Message'], ['floorPlan', 'Floor plan'], ['pdf', 'PDF'], ['source', 'Page']
 ];
 
 function doPost(e) {
@@ -1064,6 +1076,7 @@ function json_(o) {
       case 'fpdel': c.floorPlan = ''; c.floorPlanName = ''; persist(); renderStudio(); break;
       case 'bhk': c.bhk = +v; c.area = STD_AREA[c.bhk]; persist(); renderStudio(); break;
       case 'purpose': c.purpose = v; persist(); renderStudio(); break;
+      case 'ptype': c.propType = v; persist(); renderStudio(); break;
       case 'chip': { const arr = c[a.dataset.g], i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); a.setAttribute('aria-pressed', String(i < 0)); persist(); break; }
       case 'extra': c.extras[v] = !c.extras[v]; persist(); renderStudio(); break;
       case 'alltier': setTier(c, v); persist(); renderStudio(); toast('Every room set to ' + TIERS[v].name); break;
@@ -1090,7 +1103,7 @@ function json_(o) {
   document.addEventListener('input', e => {
     const t = e.target, c = cur();
     if (t.dataset.rt) { if (TK.indexOf(t.value) >= 0) { c.roomTier[t.dataset.rt] = t.value; persist(); renderStudio(); const s = $('#rt-' + t.dataset.rt); if (s) s.focus(); } }
-    else if (t.dataset.f) { c[t.dataset.f] = t.dataset.f === 'area' ? (parseInt(t.value, 10) || 0) : t.value; renderLive(); persist(); }
+    else if (t.dataset.f) { c[t.dataset.f] = t.dataset.f === 'area' ? (parseInt(t.value, 10) || 0) : t.value; if (t.dataset.f === 'distance') { c.distKm = null; state.gps = ''; } renderLive(); persist(); }
     else if (t.dataset.lf) { c[t.dataset.lf] = t.value; setLeadErr(t.dataset.lf, ''); persist(); }
     else if (t.dataset.rq) { state.req[t.dataset.rq] = t.value; }
   });

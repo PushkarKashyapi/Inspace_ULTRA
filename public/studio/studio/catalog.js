@@ -401,7 +401,9 @@ window.IC_CATALOG = {
   /* False ceiling is in the living room and dining area only */
   ceilingNote: 'Included in the living room and dining area only. Bedrooms and the kitchen do not get a false ceiling in the packages.',
   /* Distance of the home from the InspaceCraft office (for the designer; it does not change the price) */
-  distances: ['Within 7 km', 'Within 20 km', 'Within 25 km', 'More than 25 km'],
+  distances: ['Within 7 km', '7 to 20 km', '20 to 50 km', 'More than 50 km'],
+  propertyTypes: ['Flat', 'Duplex', 'Independent house', 'Commercial'],
+  familySizes: ['1', '2', '3', '4', '5', '6 or more'],
   family: ['Couple', 'Kids', 'Parents', 'Pets', 'Work from home'],
   priorities: ['Maximum storage', 'Moisture-proof for monsoon', 'Easy to clean', 'Child-safe edges', 'Vastu-friendly', 'Smart lighting'],
   purpose: ['Move in', 'Rent out', 'Renovate'],
