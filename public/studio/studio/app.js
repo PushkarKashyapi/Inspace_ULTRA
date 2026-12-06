@@ -153,8 +153,7 @@
     try {
       const st = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
       if (st && st.mode === 'staff' && staffCodes.indexOf(st.code) >= 0) { state.auth = st; return; }
-      const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
-      if (a && a.mode === 'client') state.auth = a;
+      localStorage.removeItem(AUTH_KEY); /* old client sign-ins no longer open the studio */
     } catch (e) { /* none */ }
   }
   function saveAuth(a) {
@@ -569,21 +568,13 @@
   }
 
   /* ---------------- page: sign in (client or employee demo) ---------------- */
+  /* the studio is for InspaceCraft employees only: sign in with an employee code from the Staff tab */
   function pageGate() {
-    const client = state.gateTab === 'client', c = cur();
     return '<div class="panel gate">' +
-      '<div class="p-head"><div><p class="gt">InspaceCraft Design Studio</p><h2>Welcome. How would you like to start?</h2><p class="lead">Plan your home interiors, pick a look and get your estimate in a few minutes.</p></div></div>' +
-      '<div class="seg gate-tabs" role="group" aria-label="Who is using the studio">' +
-      '<button type="button" class="opt" data-act="gatetab" data-v="client" aria-pressed="' + client + '">I am a client</button>' +
-      '<button type="button" class="opt" data-act="gatetab" data-v="staff" aria-pressed="' + !client + '">InspaceCraft team</button></div>' +
-      (client
-        ? '<form id="f-gate-client" class="stack gate-form" novalidate><div class="fgrid">' +
-          '<div class="field"><label for="g-name">Full name</label><input id="g-name" autocomplete="name" value="' + esc(c.name) + '" placeholder="Your name"><p class="err" id="ge-name" hidden></p></div>' +
-          '<div class="field"><label for="g-mobile">Mobile number</label><input id="g-mobile" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(c.mobile) + '" placeholder="10-digit mobile"><p class="err" id="ge-mobile" hidden></p></div>' +
-          '</div><div class="lead-act"><button type="submit" class="btn">Start my estimate</button></div><p class="hint">No OTP needed. We use your number only to call you about your estimate.</p></form>'
-        : '<form id="f-gate-staff" class="stack gate-form" novalidate><div class="fgrid">' +
-          '<div class="field"><label for="g-code">Employee code</label><input id="g-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="For example IC101"><p class="err" id="ge-code" hidden></p></div>' +
-          '</div><div class="lead-act"><button type="submit" class="btn">Start client demo</button></div><p class="hint">For InspaceCraft designers showing the studio to a client. Ask your manager for a code.</p></form>') +
+      '<div class="p-head"><div><p class="gt">InspaceCraft Design Studio</p><h2>Employee sign in</h2><p class="lead">Enter your employee code to open the studio.</p></div></div>' +
+      '<form id="f-gate-staff" class="stack gate-form" novalidate><div class="fgrid">' +
+      '<div class="field"><label for="g-code">Employee code</label><input id="g-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="For example IC101"><p class="err" id="ge-code" hidden></p></div>' +
+      '</div><div class="lead-act"><button type="submit" class="btn">Sign in</button></div><p class="hint">For InspaceCraft team only. Ask your manager for a code.</p></form>' +
       '</div>';
   }
   function gateSubmit(kind) {
