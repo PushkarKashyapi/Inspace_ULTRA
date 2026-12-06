@@ -76,17 +76,25 @@
     let subtotal = 0;
     for (const R of roomsFor(c)) {
       const rt = t || tierOf(c, R.key), ti = TK.indexOf(rt);
-      const lines = [];
+      const lines = [], hidden = [];
       for (const [id, q, extra, scale] of R.lines) {
         if (extra && !c.extras[extra]) continue;
-        if (CAT.tierSkip && CAT.tierSkip[id] && CAT.tierSkip[id][ti]) continue;
         let qty = q === 'area' ? Math.round(area * 3) : q[b];
         if (!qty) continue;
         if (scale) qty = Math.round(qty * f);
         const it = ITEMS[id], rate = Number(it.r[ti]) || 0;
+        const rk = CAT.roomSkip && CAT.roomSkip[R.key];
+        if ((CAT.tierSkip && CAT.tierSkip[id] && CAT.tierSkip[id][ti]) || (rk && rk[id] && rk[id][ti])) { hidden.push([id, qty * rate]); continue; }
         const rs = (CAT.roomSpecs || {})[R.key], nm = (CAT.tierItemNames || {})[id];
         lines.push({ id, name: (nm && nm[ti]) || it.name, spec: (rs && rs[id] && rs[id][ti]) || it.spec[ti], unit: it.unit, qty, rate, amt: qty * rate });
       }
+      /* a hidden item's price goes to the line that covers it (foldInto), so the package total stays the same */
+      hidden.forEach(([id, amt]) => {
+        let to = id, line = null;
+        for (let n = 0; n < 5 && !line; n++) { to = (CAT.foldInto || {})[to]; if (!to) break; line = lines.find(l => l.id === to); }
+        line = line || lines[0];
+        if (line) { line.amt += amt; line.rate = Math.round(line.amt / line.qty); }
+      });
       if (!lines.length) continue;
       const sub = lines.reduce((s, l) => s + l.amt, 0);
       rooms.push({ key: R.key, name: R.name, tier: rt, lines, sub });

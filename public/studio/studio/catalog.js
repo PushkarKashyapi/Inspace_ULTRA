@@ -352,7 +352,7 @@ window.IC_CATALOG = {
   /* Package text per room, from the owner's review sheet (Dec 2026). [Essential, Comfort, Luxury]; null keeps the item's own text above. */
   roomSpecs: {
     living: {
-      tv: ['Base unit openable or with drawers, back panelling with ply / wallpaper / louvers or equivalent', '1 mm laminate / acrylic, fluted or textured back panel, selected glass shutters, cove / profile light, louvers, wallpapers', 'Veneer / PU / Deco PU, veneer or stone back panel, tinted / reeded glass, integrated lighting. Also includes partition and sofa back wall highlight'],
+      tv: ['Base unit openable or with drawers, back panelling with ply / wallpaper / louvers or equivalent', '1 mm laminate / acrylic, fluted or textured back panel, selected glass shutters, cove / profile light, louvers, wallpapers', 'Veneer / PU / Deco PU, veneer or stone back panel, tinted / reeded glass, integrated lighting. Also includes false ceiling, partition and sofa back wall highlight'],
       ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work. Also includes wall highlight and partition', 'Designer ceiling. Also includes crockery unit and wall highlight']
     },
     dining: {
@@ -381,7 +381,11 @@ window.IC_CATALOG = {
   },
   /* Item names that differ by package. [Essential, Comfort, Luxury]; null keeps the usual name. */
   /* Items left out of a package. [Essential, Comfort, Luxury]; true = not in that package. Comfort: the dado is part of the countertop line. */
-  tierSkip: { kit_dado: [false, true, false] },
+  tierSkip: { kit_dado: [false, true, true], kit_top: [false, false, true], kit_hw: [false, false, true], bed_k: [false, false, true], bed_q: [false, false, true] },
+  /* Items left out of one room only, by package. Luxury living room: the false ceiling is part of the TV unit line (owner's sheet, red rows). */
+  /* A left-out item keeps its price: it is added to the line that now covers it (owner's choice, Dec 2026). */
+  foldInto: { kit_dado: 'kit_top', kit_top: 'kit_cab', kit_hw: 'kit_cab', bed_k: 'wardrobe', bed_q: 'wardrobe', ceiling: 'tv' },
+  roomSkip: { living: { ceiling: [false, false, true] } },
   tierItemNames: { kit_top: [null, 'Kitchen countertop and dado', null] },
   /* Notes per package with no price of their own. Empty text = not shown for that package. */
   tierNotes: [

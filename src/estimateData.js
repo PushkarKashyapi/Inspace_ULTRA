@@ -51,10 +51,17 @@ export function estimateFor(cat, bhk, tierKey) {
     if (room.min && bhk < room.min) continue;
     for (const [id, qtyByBhk, extra] of room.lines) {
       if (extra) continue;
-      if (cat.tierSkip && cat.tierSkip[id] && cat.tierSkip[id][ti]) continue;
       const qty = qtyByBhk === "area" ? 0 : qtyByBhk[bhk];
       if (!qty) continue;
       const amt = qty * (Number(cat.items[id].r[ti]) || 0);
+      /* a hidden item keeps its price inside the line that covers it (studio catalog foldInto) */
+      const rk = cat.roomSkip && cat.roomSkip[room.key];
+      if ((cat.tierSkip && cat.tierSkip[id] && cat.tierSkip[id][ti]) || (rk && rk[id] && rk[id][ti])) {
+        let to = id;
+        for (let n = 0; n < 5; n++) { const nx = (cat.foldInto || {})[to]; if (!nx) break; to = nx; if (room.lines.some((l) => l[0] === to) && !(cat.tierSkip && cat.tierSkip[to] && cat.tierSkip[to][ti])) break; }
+        if (room.key === "kitchen") parts.kitchen += amt; else if (to === "wardrobe") parts.wardrobes += amt; else parts.other += amt;
+        continue;
+      }
       if (room.key === "kitchen") parts.kitchen += amt;
       else if (id === "wardrobe") { parts.wardrobes += amt; units.wardrobes += 1; }
       else {
