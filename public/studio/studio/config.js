@@ -18,5 +18,5 @@ window.IC_CONFIG = {
   office: { lat: 23.3712, lng: 85.3478 },
   // Price sheet: the Google Sheet with every price on the site (tabs: Rates, Settings, Offers).
   // Share it as "Anyone with the link can view". Leave empty to use the prices in studio/catalog.js.
-  priceSheet: 'https://docs.google.com/spreadsheets/d/1U-q_Ro4922RSBasLMlm5auXSd-djCcCBUun9MPidVw8/edit?usp=sharing'
+  priceSheet: 'https://docs.google.com/spreadsheets/d/1sBFix_fzCrdpbI3s88x7CUI6RzShCyAbdAlojhePjBQ/edit?usp=sharing'
 };

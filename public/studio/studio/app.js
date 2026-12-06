@@ -83,7 +83,8 @@
         if (!qty) continue;
         if (scale) qty = Math.round(qty * f);
         const it = ITEMS[id], rate = Number(it.r[ti]) || 0;
-        lines.push({ id, name: it.name, spec: it.spec[ti], unit: it.unit, qty, rate, amt: qty * rate });
+        const rs = (CAT.roomSpecs || {})[R.key], nm = (CAT.tierItemNames || {})[id];
+        lines.push({ id, name: (nm && nm[ti]) || it.name, spec: (rs && rs[id] && rs[id][ti]) || it.spec[ti], unit: it.unit, qty, rate, amt: qty * rate });
       }
       if (!lines.length) continue;
       const sub = lines.reduce((s, l) => s + l.amt, 0);
@@ -412,7 +413,7 @@
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
       '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + esc(c.locality) + ', Ranchi · ' + esc(c.purpose) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
-      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p></div>' +
+      '<div><p class="gt">Package</p><p class="strong">' + esc(pkgLabel(c)) + '</p><p>Ready in ' + T.days + ' days' + (u ? ' · ' + T.warranty + ' warranty' : '') + '</p>' + (u ? (CAT.tierNotes || []).filter(n => n[1][TK.indexOf(u)]).map(n => '<p>' + esc(n[0] + ': ' + n[1][TK.indexOf(u)]) + '</p>').join('') : '') + '</div>' +
       '<div><p class="gt">Your look</p><div class="q-look"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div><p class="strong">' + esc(B.name) + '</p>' + swatchesHTML(B) + '</div></div></div>' +
       '</div>' +
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
@@ -496,6 +497,7 @@
       }).join('') + '</div>' +
       '<h3 class="sec">Package comparison at a glance</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       MATERIALS.map(([k, v]) => '<tr><th scope="row">' + k + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + v[i] + '</td>').join('') + '</tr>').join('') +
+      (CAT.tierNotes || []).map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + (v[i] ? esc(v[i]) : '-') + '</td>').join('') + '</tr>').join('') +
       '<tr><th scope="row">Warranty</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].warranty + '</td>').join('') + '</tr>' +
       '<tr><th scope="row">Ready in</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].days + ' days</td>').join('') + '</tr>' +
       '</tbody></table></div>' +

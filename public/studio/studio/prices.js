@@ -97,7 +97,9 @@
       if (r[c.title]) o.title = r[c.title];
       if (c.note >= 0 && r[c.note]) o.note = r[c.note];
       const now = num(r[c.now]), was = c.was >= 0 ? num(r[c.was]) : 0;
-      if (now) { o.now = Math.round(now); o.was = was > now ? Math.round(was) : 0; }
+      /* the two prices are read either way round: the higher is the old price, the lower the offer price */
+      const hi = Math.max(now, was), lo = was ? Math.min(now, was) : now;
+      if (lo) { o.now = Math.round(lo); o.was = hi > lo ? Math.round(hi) : 0; }
       status.offers++;
     });
   }

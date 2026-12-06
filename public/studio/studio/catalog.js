@@ -320,17 +320,17 @@ window.IC_CATALOG = {
 
   /* ---------- Rate card (sample rates, per package: Essential, Comfort, Luxury) ---------- */
   items: {
-    kit_cab: { name: 'Modular kitchen cabinets', unit: 'sq ft', r: [1050, 1450, 2250], spec: ['Base, wall and loft units. Pre-laminated board / HDHMR carcass, 0.8 mm laminate shutters, 0.8 mm PVC edges', 'Base, wall and loft units. HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 1 mm PVC edges', 'Base, wall and loft units. Premium BWP plywood, veneer / PU / Deco PU shutters, 1 to 2 mm PVC / ABS edges'] },
+    kit_cab: { name: 'Modular kitchen cabinets', unit: 'sq ft', r: [1300, 2200, 3000], spec: ['Base, wall and loft units. Pre-laminated board / HDHMR carcass, 0.8 mm laminate shutters, 0.8 mm PVC edges', 'Base, wall and loft units. HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 1 mm PVC edges', 'Base, wall and loft units. Premium BWP plywood, veneer / PU / Deco PU shutters, 1 to 2 mm PVC / ABS edges'] },
     kit_top: { name: 'Kitchen countertop', unit: 'rft', r: [650, 1400, 2600], spec: ['Standard granite', 'Premium granite or quartz', 'Quartz or premium stone'] },
     kit_hw: { name: 'Kitchen hardware and accessories', unit: 'set', r: [10000, 22000, 48000], spec: ['Standard telescopic channels, basic baskets, basic handles', 'Soft-close channels, selected pull-outs, cutlery and bottle pull-out, profile handles', 'Blum / Hafele systems, premium organisers, magic corner, pantry unit, integrated handles'] },
-    kit_dado: { name: 'Kitchen backsplash', unit: 'sq ft', r: [100, 170, 420], spec: ['Tiles or granite', 'Premium tile or quartz', 'Full-height quartz or stone'] },
+    kit_dado: { name: 'Kitchen backsplash', unit: 'sq ft', r: [150, 250, 420], spec: ['Tiles or granite', 'Premium tile or quartz', 'Full-height quartz or stone'] },
     tv: { name: 'TV unit with back panel', unit: 'sq ft', r: [1000, 1450, 2200], spec: ['Laminate finish and back panel, basic storage, basic LED', '1 mm laminate / acrylic, fluted or textured back panel, selected glass shutters, cove / profile light', 'Veneer / PU / Deco PU, veneer or stone back panel, tinted / reeded glass, integrated lighting'] },
-    wardrobe: { name: 'Wardrobe with loft', unit: 'sq ft', r: [950, 1350, 2050], spec: ['Pre-laminated board, 0.8 mm laminate shutters, standard hinges, hanging rod', 'HDHMR / plywood, 1 mm laminate / PU / acrylic shutters, soft-close, selected accessories', 'Premium plywood, veneer / PU / Deco PU, premium soft-close, organisers, sensor LED lighting'] },
-    bed_k: { name: 'King bed with storage', unit: 'nos', r: [26000, 40000, 72000], spec: ['Laminate bed back panel, box storage', 'Upholstered / laminate back panel, hydraulic storage', 'Upholstered / veneer / PU back panel, hydraulic storage'] },
-    bed_q: { name: 'Queen bed with storage', unit: 'nos', r: [22000, 34000, 60000], spec: ['Laminate bed back panel, box storage', 'Upholstered / laminate back panel, hydraulic storage', 'Upholstered / veneer / PU back panel, hydraulic storage'] },
-    ceiling: { name: 'False ceiling', unit: 'sq ft', r: [80, 105, 160], spec: ['Basic gypsum', 'Multi-level gypsum with cove and profile lights', 'Designer ceiling'] },
-    sofa: { name: 'Sofa', unit: 'nos', r: [35000, 60000, 110000], spec: ['3-seater fabric sofa', '3+2 seater, premium fabric', 'Custom L-shaped sofa, velvet or boucle'] },
-    dining: { name: 'Dining table with chairs', unit: 'set', r: [28000, 48000, 95000], spec: ['4-seater, laminate top', '6-seater, veneer top, cushioned chairs', '6-seater, stone top, upholstered chairs'] },
+    wardrobe: { name: 'Wardrobe with loft', unit: 'sq ft', r: [1200, 1800, 2500], spec: ['Pre-laminated board, 0.8 mm laminate shutters, standard hinges, hanging rod', 'HDHMR / plywood, 1 mm laminate / PU / acrylic shutters, soft-close, selected accessories', 'Premium plywood, veneer / PU / Deco PU, premium soft-close, organisers, sensor LED lighting'] },
+    bed_k: { name: 'King bed with storage', unit: 'nos', r: [35000, 55000, 72000], spec: ['Laminate bed back panel, box storage', 'Upholstered / laminate back panel, hydraulic storage', 'Upholstered / veneer / PU back panel, hydraulic storage'] },
+    bed_q: { name: 'Queen bed with storage', unit: 'nos', r: [30000, 50000, 65000], spec: ['Laminate bed back panel, box storage', 'Upholstered / laminate back panel, hydraulic storage', 'Upholstered / veneer / PU back panel, hydraulic storage'] },
+    ceiling: { name: 'False ceiling', unit: 'sq ft', r: [90, 130, 220], spec: ['Basic gypsum', 'Multi-level gypsum with cove and profile lights', 'Designer ceiling'] },
+    sofa: { name: 'Sofa', unit: 'nos', r: [45000, 65000, 110000], spec: ['3-seater fabric sofa', '3+2 seater, premium fabric', 'Custom L-shaped sofa, velvet or boucle'] },
+    dining: { name: 'Dining table with chairs', unit: 'set', r: [35000, 75000, 120000], spec: ['4-seater, laminate top', '6-seater, veneer top, cushioned chairs', '6-seater, stone top, upholstered chairs'] },
     lights: { name: 'Lighting', unit: 'points', r: [500, 900, 1800], spec: ['Basic LED', 'Cove and profile lighting', 'Layered and designer lighting'] }
   },
   rateGroups: [
@@ -348,6 +348,43 @@ window.IC_CATALOG = {
     { key: 'bed2', name: 'Bedroom 2', min: 1, lines: [['wardrobe', [0, 42, 49, 49]], ['bed_q', [0, 1, 1, 1]], ['lights', [0, 4, 5, 5], 'lighting']] },
     { key: 'bed3', name: 'Bedroom 3', min: 2, lines: [['wardrobe', [0, 0, 42, 42]], ['bed_q', [0, 0, 1, 1]], ['lights', [0, 0, 4, 4], 'lighting']] },
     { key: 'bed4', name: 'Bedroom 4', min: 3, lines: [['wardrobe', [0, 0, 0, 42]], ['bed_q', [0, 0, 0, 1]], ['lights', [0, 0, 0, 4], 'lighting']] }
+  ],
+  /* Package text per room, from the owner's review sheet (Dec 2026). [Essential, Comfort, Luxury]; null keeps the item's own text above. */
+  roomSpecs: {
+    living: {
+      tv: ['Base unit openable or with drawers, back panelling with ply / wallpaper / louvers or equivalent', '1 mm laminate / acrylic, fluted or textured back panel, selected glass shutters, cove / profile light, louvers, wallpapers', 'Veneer / PU / Deco PU, veneer or stone back panel, tinted / reeded glass, integrated lighting. Also includes partition and sofa back wall highlight'],
+      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work', 'Designer ceiling. Also includes crockery unit and wall highlight']
+    },
+    dining: {
+      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work', 'Designer ceiling. Also includes crockery unit and wall highlight']
+    },
+    kitchen: {
+      kit_cab: ['Base and wall units. Pre-laminated MDF board / decor ply, 0.8 mm laminate shutters, 0.7 mm carcass, 2 mm PVC edge band', 'Base, wall and loft units. HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters', 'Base, wall and loft units. Premium BWP plywood, acrylic / veneer / PU / Deco PU shutters, 1 to 2 mm PVC / ABS edges, quartz or premium stone, Blum / Hafele systems, premium organisers, magic corner, pantry unit, integrated handles'],
+      kit_top: ['Standard granite, tiles', 'Premium tiles, granite or quartz', null]
+    },
+    master: {
+      wardrobe: ['Pre-laminated MDF or decor ply, 0.8 mm laminate shutters, standard hinges, hanging rod, normal handle and lock', 'HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters', 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing. Also includes couch'],
+      bed_k: ['Laminate bed back panel, wardrobe 0.8 mm laminated with pre-laminated MDF / decor ply box storage, wall highlight with wallpapers, 2 mm PVC edge band', null, null]
+    },
+    bed2: {
+      wardrobe: ['Pre-laminated MDF board or decor ply, 0.8 mm laminate shutters and carcass, standard hinges, hanging rod', 'Upholstered / laminate back panel, hydraulic storage', 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing'],
+      bed_q: ['Pre-laminated MDF board or decor ply, 0.8 mm laminate shutters and carcass, standard hinges, hanging rod', null, null]
+    },
+    bed3: {
+      wardrobe: ['Pre-laminated MDF board or decor ply, 0.8 mm laminate shutters and carcass, standard hinges, hanging rod', null, 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing'],
+      bed_q: ['Pre-laminated MDF board or decor ply, 0.8 mm laminate shutters and carcass, standard hinges, hanging rod', null, null]
+    },
+    bed4: {
+      wardrobe: ['Pre-laminated MDF board or decor ply, 0.8 mm laminate shutters and carcass, standard hinges, hanging rod', null, 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing'],
+      bed_q: ['Pre-laminated MDF board or decor ply, 0.8 mm laminate shutters and carcass, standard hinges, hanging rod', null, null]
+    }
+  },
+  /* Item names that differ by package. [Essential, Comfort, Luxury]; null keeps the usual name. */
+  tierItemNames: { kit_top: [null, 'Kitchen countertop and dado', null] },
+  /* Notes per package with no price of their own. Empty text = not shown for that package. */
+  tierNotes: [
+    ['Workmanship', ['Level 1', '', 'Level 3, skilled team with more than 10 years of experience']],
+    ['Electrification', ['', '', 'Designer switches, premium finishes and smart options']]
   ],
   /* Extras the customer can add. Each is priced in the package chosen for that room. */
   extras: [
