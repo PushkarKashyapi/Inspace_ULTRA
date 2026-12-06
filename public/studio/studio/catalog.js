@@ -353,17 +353,17 @@ window.IC_CATALOG = {
   roomSpecs: {
     living: {
       tv: ['Base unit openable or with drawers, back panelling with ply / wallpaper / louvers or equivalent', '1 mm laminate / acrylic, fluted or textured back panel, selected glass shutters, cove / profile light, louvers, wallpapers', 'Veneer / PU / Deco PU, veneer or stone back panel, tinted / reeded glass, integrated lighting. Also includes partition and sofa back wall highlight'],
-      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work', 'Designer ceiling. Also includes crockery unit and wall highlight']
+      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work. Also includes wall highlight and partition', 'Designer ceiling. Also includes crockery unit and wall highlight']
     },
     dining: {
-      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work', 'Designer ceiling. Also includes crockery unit and wall highlight']
+      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work. Also includes wall highlight and crockery unit', 'Designer ceiling. Also includes crockery unit and wall highlight']
     },
     kitchen: {
       kit_cab: ['Base and wall units. Pre-laminated MDF board / decor ply, 0.8 mm laminate shutters, 0.7 mm carcass, 2 mm PVC edge band', 'Base, wall and loft units. HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters', 'Base, wall and loft units. Premium BWP plywood, acrylic / veneer / PU / Deco PU shutters, 1 to 2 mm PVC / ABS edges, quartz or premium stone, Blum / Hafele systems, premium organisers, magic corner, pantry unit, integrated handles'],
       kit_top: ['Standard granite, tiles', 'Premium tiles, granite or quartz', null]
     },
     master: {
-      wardrobe: ['Pre-laminated MDF or decor ply, 0.8 mm laminate shutters, standard hinges, hanging rod, normal handle and lock', 'HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters', 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing. Also includes couch'],
+      wardrobe: ['Pre-laminated MDF or decor ply, 0.8 mm laminate shutters, standard hinges, hanging rod, normal handle and lock', 'HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters. Also includes false ceiling and wall highlight', 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing. Also includes couch'],
       bed_k: ['Laminate bed back panel, wardrobe 0.8 mm laminated with pre-laminated MDF / decor ply box storage, wall highlight with wallpapers, 2 mm PVC edge band', null, null]
     },
     bed2: {
@@ -380,6 +380,8 @@ window.IC_CATALOG = {
     }
   },
   /* Item names that differ by package. [Essential, Comfort, Luxury]; null keeps the usual name. */
+  /* Items left out of a package. [Essential, Comfort, Luxury]; true = not in that package. Comfort: the dado is part of the countertop line. */
+  tierSkip: { kit_dado: [false, true, false] },
   tierItemNames: { kit_top: [null, 'Kitchen countertop and dado', null] },
   /* Notes per package with no price of their own. Empty text = not shown for that package. */
   tierNotes: [
@@ -399,7 +401,7 @@ window.IC_CATALOG = {
     { img: 'inc-bed', name: 'Beds' }, { img: 'inc-ceiling', name: 'False ceiling', note: 'Living and dining' }
   ],
   /* False ceiling is in the living room and dining area only */
-  ceilingNote: 'Included in the living room and dining area only. Bedrooms and the kitchen do not get a false ceiling in the packages.',
+  ceilingNote: 'Included in the living room and dining area. In Comfort, the master bedroom also gets a false ceiling. Other bedrooms and the kitchen do not get one.',
   /* Distance of the home from the InspaceCraft office (for the designer; it does not change the price) */
   distances: ['Within 7 km', '7 to 20 km', '20 to 50 km', 'More than 50 km'],
   propertyTypes: ['Flat', 'Duplex', 'Independent house', 'Commercial'],

@@ -51,6 +51,7 @@ export function estimateFor(cat, bhk, tierKey) {
     if (room.min && bhk < room.min) continue;
     for (const [id, qtyByBhk, extra] of room.lines) {
       if (extra) continue;
+      if (cat.tierSkip && cat.tierSkip[id] && cat.tierSkip[id][ti]) continue;
       const qty = qtyByBhk === "area" ? 0 : qtyByBhk[bhk];
       if (!qty) continue;
       const amt = qty * (Number(cat.items[id].r[ti]) || 0);

@@ -79,6 +79,7 @@
       const lines = [];
       for (const [id, q, extra, scale] of R.lines) {
         if (extra && !c.extras[extra]) continue;
+        if (CAT.tierSkip && CAT.tierSkip[id] && CAT.tierSkip[id][ti]) continue;
         let qty = q === 'area' ? Math.round(area * 3) : q[b];
         if (!qty) continue;
         if (scale) qty = Math.round(qty * f);
