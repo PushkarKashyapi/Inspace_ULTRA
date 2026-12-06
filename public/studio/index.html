@@ -685,6 +685,15 @@ select.st{width:auto;max-width:100%;padding:7px 10px;border-radius:999px;font-si
 .incl{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:640px){.incl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .incl figcaption small{display:block;font-weight:500;color:var(--plate-ink);opacity:.7;font-size:11px;margin-top:2px}
+.incl figure.has-tip{position:relative;overflow:visible}
+.incl figure.has-tip img{border-radius:11px 11px 0 0}
+.itip{position:absolute;top:8px;right:8px;z-index:5}
+.itip-btn{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2a2420;font:italic 700 13px/24px Georgia,serif;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.itip-btn:hover,.itip-btn:focus-visible{background:var(--red);color:#fff;outline:none}
+.itip-pop{display:none;position:absolute;right:0;bottom:calc(100% + 8px);width:240px;max-width:70vw;background:#fff;color:#2a2420;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:400;line-height:1.45;text-align:left;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.itip:hover .itip-pop,.itip:focus-within .itip-pop{display:block}
+sup.tc{color:var(--red);font-weight:700;margin-left:1px}
+.tc-note{font-size:12px}
 .note.info{background:var(--info-tint);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--info);margin-bottom:0}
 .cmp-top,.rc-top{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .cmp-top h3,.rc-top h3{margin:0}

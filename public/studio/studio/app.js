@@ -309,16 +309,18 @@
     }).join('');
     const tiles = CAT.extras.map(x => '<button type="button" class="tile" data-act="extra" data-v="' + x.key + '" aria-pressed="' + !!c.extras[x.key] + '">' +
       '<span class="art"><img src="' + IMG(x.img) + '" alt=""></span>' +
-      '<span class="meta"><span class="nm">' + esc(x.name) + '</span><span class="wh">' + esc(x.where) + '</span><span class="delta">+' + fmtINR(deltaFor(c, x.key)) + '</span></span>' +
+      '<span class="meta"><span class="nm">' + esc(x.name) + '<sup class="tc">*</sup></span><span class="wh">' + esc(x.where) + '</span><span class="delta">+' + fmtINR(deltaFor(c, x.key)) + '</span></span>' +
       '<span class="check" aria-hidden="true">✓</span></button>').join('');
-    const incl = CAT.included.map(x => '<figure><img src="' + IMG(x.img) + '" alt=""><figcaption>' + esc(x.name) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</figcaption></figure>').join('');
+    /* the false ceiling card carries its note in a round (i) button that opens on hover or tap */
+    const tip = x => /ceiling/i.test(x.name) ? '<span class="itip"><button type="button" class="itip-btn" aria-label="About the false ceiling" aria-describedby="tip-ceiling">i</button><span class="itip-pop" role="tooltip" id="tip-ceiling"><b>False ceiling:</b> ' + esc(CAT.ceilingNote) + '</span></span>' : '';
+    const incl = CAT.included.map(x => '<figure' + (tip(x) ? ' class="has-tip"' : '') + '><img src="' + IMG(x.img) + '" alt="">' + tip(x) + '<figcaption>' + esc(x.name) + '<sup class="tc">*</sup>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</figcaption></figure>').join('');
     return '<div class="panel"><div class="p-head"><div><h2>Choose your package room by room</h2><p class="lead">Your choice can be different for every room. Prices are for your ' + BHK[b] + ' and before GST.</p></div>' +
       '<div class="row-btns"><button type="button" class="btn ghost sm" data-act="tostep" data-step="5">Know your materials and services</button></div></div>' +
       '<div class="stack">' +
-      '<div><h3 class="gt">Included in every package</h3><div class="incl">' + incl + '</div><div class="note info mt"><div><b>False ceiling:</b> ' + esc(CAT.ceilingNote) + '</div></div></div>' +
+      '<div><h3 class="gt">Included in every package</h3><div class="incl">' + incl + '</div><p class="hint mt tc-note">* Terms and conditions apply.</p></div>' +
       '<div class="rp-all"><span class="lbl">Set every room to</span><div class="seg">' + TK.map(t => '<button type="button" class="opt" data-act="alltier" data-v="' + t + '" aria-pressed="' + (u === t) + '">' + TIERS[t].name + '</button>').join('') + '</div></div>' +
       '<div class="rp">' + rows + '</div>' +
-      '<div><h3 class="gt">Additionally, what you want</h3><div class="tiles">' + tiles + '</div><p class="hint mt">Each one is priced in the package you chose for that room.</p></div>' +
+      '<div><h3 class="gt">Additionally, what you want</h3><div class="tiles">' + tiles + '</div><p class="hint mt">Each one is priced in the package you chose for that room.</p><p class="hint tc-note">* Terms and conditions apply.</p></div>' +
       '</div>' + navRow(2) + '</div>';
   }
 
