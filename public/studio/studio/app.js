@@ -85,8 +85,8 @@
         const it = ITEMS[id], rate = Number(it.r[ti]) || 0;
         const rk = CAT.roomSkip && CAT.roomSkip[R.key];
         if ((CAT.tierSkip && CAT.tierSkip[id] && CAT.tierSkip[id][ti]) || (rk && rk[id] && rk[id][ti])) { hidden.push([id, qty * rate]); continue; }
-        const rs = (CAT.roomSpecs || {})[R.key], nm = (CAT.tierItemNames || {})[id];
-        lines.push({ id, name: (nm && nm[ti]) || it.name, spec: (rs && rs[id] && rs[id][ti]) || it.spec[ti], unit: it.unit, qty, rate, amt: qty * rate });
+        const rs = (CAT.roomSpecs || {})[R.key], nm = (CAT.tierItemNames || {})[id], rn = ((CAT.roomItemNames || {})[R.key] || {})[id];
+        lines.push({ id, name: (rn && rn[ti]) || (nm && nm[ti]) || it.name, spec: (rs && rs[id] && rs[id][ti]) || it.spec[ti], unit: it.unit, qty, rate, amt: qty * rate });
       }
       /* a hidden item's price goes to the line that covers it (foldInto), so the package total stays the same */
       hidden.forEach(([id, amt]) => {

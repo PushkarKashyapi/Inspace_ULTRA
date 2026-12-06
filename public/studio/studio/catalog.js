@@ -353,17 +353,17 @@ window.IC_CATALOG = {
   roomSpecs: {
     living: {
       tv: ['Base unit openable or with drawers, back panelling with ply / wallpaper / louvers or equivalent', '1 mm laminate / acrylic, fluted or textured back panel, selected glass shutters, cove / profile light, louvers, wallpapers', 'Veneer / PU / Deco PU, veneer or stone back panel, tinted / reeded glass, integrated lighting. Also includes false ceiling, partition and sofa back wall highlight'],
-      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work. Also includes wall highlight and partition', 'Designer ceiling. Also includes crockery unit and wall highlight']
+      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work', 'Designer ceiling. Also includes crockery unit and wall highlight']
     },
     dining: {
-      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work. Also includes wall highlight and crockery unit', 'Designer ceiling. Also includes crockery unit and wall highlight']
+      ceiling: ['Plain gypsum false ceiling with provision for lighting', 'Multi-level gypsum with cove, curve and profile lights, mouldings, POP work', 'Designer ceiling. Also includes crockery unit and wall highlight']
     },
     kitchen: {
       kit_cab: ['Base and wall units. Pre-laminated MDF board / decor ply, 0.8 mm laminate shutters, 0.7 mm carcass, 2 mm PVC edge band', 'Base, wall and loft units. HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters', 'Base, wall and loft units. Premium BWP plywood, acrylic / veneer / PU / Deco PU shutters, 1 to 2 mm PVC / ABS edges, quartz or premium stone, Blum / Hafele systems, premium organisers, magic corner, pantry unit, integrated handles'],
       kit_top: ['Standard granite, tiles', 'Premium tiles, granite or quartz', null]
     },
     master: {
-      wardrobe: ['Pre-laminated MDF or decor ply, 0.8 mm laminate shutters, standard hinges, hanging rod, normal handle and lock', 'HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters. Also includes false ceiling and wall highlight', 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing. Also includes couch'],
+      wardrobe: ['Pre-laminated MDF or decor ply, 0.8 mm laminate shutters, standard hinges, hanging rod, normal handle and lock', 'HDHMR / BWR plywood carcass, 1 mm laminate or acrylic shutters, 2 mm PVC edges, glass shutters', 'Premium plywood, veneer / PU / Deco PU / glass, premium soft-close, organisers, sensor LED lighting, upholstered / veneer / PU back panel, hydraulic bed storage, dressing. Also includes couch'],
       bed_k: ['Laminate bed back panel, wardrobe 0.8 mm laminated with pre-laminated MDF / decor ply box storage, wall highlight with wallpapers, 2 mm PVC edge band', null, null]
     },
     bed2: {
@@ -386,6 +386,12 @@ window.IC_CATALOG = {
   /* A left-out item keeps its price: it is added to the line that now covers it (owner's choice, Dec 2026). */
   foldInto: { kit_dado: 'kit_top', kit_top: 'kit_cab', kit_hw: 'kit_cab', bed_k: 'wardrobe', bed_q: 'wardrobe', ceiling: 'tv' },
   roomSkip: { living: { ceiling: [false, false, true] } },
+  /* Item names for one room and package, from the owner's sheet comments (Comfort tab B3, B4, B9). [Essential, Comfort, Luxury] */
+  roomItemNames: {
+    living: { ceiling: [null, 'False ceiling, wall highlight and partition', null] },
+    dining: { ceiling: [null, 'False ceiling, wall highlight and crockery unit', null] },
+    master: { wardrobe: [null, 'False ceiling, wardrobe with loft and wall highlight', null] }
+  },
   tierItemNames: { kit_top: [null, 'Kitchen countertop and dado', null] },
   /* Notes per package with no price of their own. Empty text = not shown for that package. */
   tierNotes: [
