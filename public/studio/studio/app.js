@@ -168,12 +168,12 @@
     try {
       if (!isReload()) { sessionStorage.removeItem(AUTH_KEY); localStorage.removeItem(AUTH_KEY); return; }
       const st = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
-      if (st && st.mode === 'staff' && staffCodes.indexOf(st.code) >= 0) { state.auth = st; return; }
+      if (st && st.mode === 'staff' && staffCodes.indexOf(st.code) >= 0) { state.auth = st; state.hadAuth = true; return; }
       localStorage.removeItem(AUTH_KEY); /* old client sign-ins no longer open the studio */
     } catch (e) { /* none */ }
   }
   function saveAuth(a) {
-    state.auth = a;
+    state.auth = a; if (a) state.hadAuth = true;
     try {
       sessionStorage.removeItem(AUTH_KEY); localStorage.removeItem(AUTH_KEY);
       if (a) (a.mode === 'staff' ? sessionStorage : localStorage).setItem(AUTH_KEY, JSON.stringify(a));
@@ -476,7 +476,7 @@
   function asideHTML(c) {
     const B = BOARDS[c.board], totals = TK.map(t => calc(c, t).total), max = Math.max.apply(null, totals), q = calc(c), u = uniformTier(c);
     return '<div class="sum">' +
-      '<p class="gt"><span>Your home</span><span class="badge ok">Kept on this device</span></p>' +
+      '<p class="gt"><span>Your home</span></p>' +
       '<div><p class="sname">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p class="ssub">' + esc(c.locality) + ', Ranchi · ' + esc(c.propType) + '</p></div>' +
       (c.boardPicked
         ? '<div class="slook"><img src="' + IMG(B.imgs[0]) + '" alt="' + esc(ALT[B.imgs[0]] || '') + '"><div>' + (u ? tpill(u) : '<span class="tpill t-mix">' + esc(pkgLabel(c)) + '</span>') + '<b>' + esc(B.name) + '</b>' + swatchesHTML(B) + '</div></div>'
@@ -613,6 +613,11 @@
     } else {
       const code = (($('#g-code') || {}).value || '').trim().toUpperCase();
       if (staffCodes.indexOf(code) < 0) { err('code', 'This code is not right. Check it and try again.'); $('#g-code').focus(); return; }
+      if (state.hadAuth) { /* signed out and in again in this tab: start fresh for the next client */
+        try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+        C = normalize({}); state.mtier = C.tier;
+        Object.assign(state, { quoteNo: newQuoteNo(), result: null, lastSentKey: '', confirmReset: false, restored: false });
+      }
       saveAuth({ mode: 'staff', code });
       toast('Demo mode started');
     }
@@ -1118,7 +1123,8 @@ function json_(o) {
   /* ---------------- start ---------------- */
   if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
   const setupLink = $('#setup-link'); if (setupLink) setupLink.hidden = !CFG.showSetup;
-  loadLocal();
+  /* every new sign-in starts a fresh estimate: the last client's details come back only on a refresh of the same tab */
+  if (isReload()) loadLocal(); else { try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ } }
   /* the website's estimate page links here with ?bhk=1&purpose=Move In to carry over the choice */
   (() => {
     const q = new URLSearchParams(location.search), b = q.get('bhk'), p = (q.get('purpose') || '').toLowerCase();
