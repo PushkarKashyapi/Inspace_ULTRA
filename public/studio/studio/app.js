@@ -19,7 +19,7 @@
   const SET = { gst: CAT.gst, fee: CAT.fee };
   const PRICES = Object.assign({ ready: Promise.resolve(), status: { source: 'built-in', offers: 0 } }, window.IC_PRICES || {});
   PRICES.sheet = !!(CFG.priceSheet || CFG.offersSheet);
-  const STEPS = [['Client profile', 'Profile'], ['Curate each room', 'Rooms'], ['Design aesthetic', 'Aesthetic'], ['Your estimate', 'Estimate'], ['Materials and craftsmanship', 'Materials']];
+  const STEPS = [['Client profile', 'Profile'], ['Curate each room', 'Rooms'], ['Mood board', 'Look'], ['Your estimate', 'Estimate'], ['Materials and services', 'Materials']];
   const NEXT = { 1: 'Continue to your rooms', 2: 'Continue to design aesthetic', 3: 'View my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF', 5: 'Save PDF' };
   const LAST = 5, EST = 4;
