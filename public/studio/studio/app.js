@@ -19,8 +19,8 @@
   const SET = { gst: CAT.gst, fee: CAT.fee };
   const PRICES = Object.assign({ ready: Promise.resolve(), status: { source: 'built-in', offers: 0 } }, window.IC_PRICES || {});
   PRICES.sheet = !!(CFG.priceSheet || CFG.offersSheet);
-  const STEPS = [['Client info', 'Info'], ['Package room by room', 'Package'], ['Mood board', 'Look'], ['Your estimate', 'Estimate'], ['Materials and services', 'Materials']];
-  const NEXT = { 1: 'Next: choose packages', 2: 'Next: pick a mood board', 3: 'See my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
+  const STEPS = [['Client profile', 'Profile'], ['Curate each room', 'Rooms'], ['Design aesthetic', 'Aesthetic'], ['Your estimate', 'Estimate'], ['Materials and craftsmanship', 'Materials']];
+  const NEXT = { 1: 'Continue to your rooms', 2: 'Continue to design aesthetic', 3: 'View my estimate', 4: 'Save as PDF', 5: 'Save as PDF' };
   const NEXT_SHORT = { 1: 'Next', 2: 'Next', 3: 'Estimate', 4: 'Save PDF', 5: 'Save PDF' };
   const LAST = 5, EST = 4;
   const CALL_TIMES = ['Any time', 'Morning, 10 am to 1 pm', 'Afternoon, 1 to 5 pm', 'Evening, 5 to 8 pm'];
@@ -225,7 +225,7 @@
     const opt = (list, v, blank) => (blank ? '<option value=""' + (v ? '' : ' selected') + '>' + esc(blank) + '</option>' : '') + list.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
     return '<div class="panel">' +
       (state.restored ? '<div class="note ok"><div><b>Welcome back.</b> Your details have been restored on this device.</div><div class="reset-slot">' + resetHTML() + '</div></div>' : '') +
-      '<div class="p-head"><div><h2>Client details</h2><p class="lead">' + (staff ? 'Enter the details shared by the client. Name and mobile number are optional for a demo.' : 'Share a few details about your home. Your estimate updates as you go, and nothing is sent until you save your PDF.') + '</p></div></div>' +
+      '<div class="p-head"><div><h2>Client profile</h2><p class="lead">' + (staff ? 'Record the details the client has shared. Name and mobile number are optional for a demonstration.' : 'Share a few details about your home. Your estimate updates as you go, and nothing is sent until you save your PDF.') + '</p></div></div>' +
       '<form class="stack" novalidate>' +
       '<div class="fgrid three">' +
       lf('name', 'Full name' + (staff ? ' (optional)' : ''), 'text', 'name', c.name, 'Enter full name') +
@@ -253,7 +253,7 @@
         ? '<div class="fp"><img src="' + c.floorPlan + '" alt="Floor plan"><div><b>' + esc(c.floorPlanName || 'Floor plan') + '</b><p class="hint">Included in the PDF so our designer can review the layout.</p><div class="row-btns"><label class="btn ghost sm fp-btn">Replace<input type="file" accept="image/png,image/jpeg" data-fp="1" class="sr"></label><button type="button" class="link" data-act="fpdel">Remove</button></div></div></div>'
         : '<label class="fp-drop"><input type="file" accept="image/png,image/jpeg" data-fp="1" class="sr"><b>' + (state.fpBusy ? 'Uploading floor plan…' : 'Upload a floor plan') + '</b><span class="hint">PNG or JPEG. Optional.</span></label>') +
       '<p class="err" id="fp-err" hidden></p></div>' +
-      '<div class="matters"><h3 class="gt">What matters most to you</h3><div class="seg">' + CAT.priorities.map(p => chip('priorities', p, c.priorities.indexOf(p) >= 0)).join('') + '</div>' +
+      '<div class="matters"><h3 class="gt">What matters most to the client</h3><div class="seg">' + CAT.priorities.map(p => chip('priorities', p, c.priorities.indexOf(p) >= 0)).join('') + '</div>' +
       '<div class="field mt"><label for="l-message">Other requirements (optional)</label><textarea id="l-message" data-lf="message" rows="2" placeholder="For example: a study corner in the living room, extra storage in the kitchen">' + esc(c.message) + '</textarea></div>' +
       '<p class="hint mt">Our designer reviews these before the call. They do not affect the price.</p></div>' +
       '</form>' + navRow(1) + '</div>';
@@ -326,13 +326,13 @@
     /* the false ceiling card carries its note in a round (i) button that opens on hover or tap */
     const tip = x => /ceiling/i.test(x.name) ? '<span class="itip"><button type="button" class="itip-btn" aria-label="About the false ceiling" aria-describedby="tip-ceiling">i</button><span class="itip-pop" role="tooltip" id="tip-ceiling"><b>False ceiling:</b> ' + esc(CAT.ceilingNote) + '</span></span>' : '';
     const incl = CAT.included.map(x => '<figure' + (tip(x) ? ' class="has-tip"' : '') + '><img src="' + IMG(x.img) + '" alt="">' + tip(x) + '<figcaption>' + esc(x.name) + '<sup class="tc">*</sup>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</figcaption></figure>').join('');
-    return '<div class="panel"><div class="p-head"><div><h2>Choose your package room by room</h2><p class="lead">Your choice can be different for every room. Prices are for your ' + BHK[b] + ' and before GST.</p></div>' +
-      '<div class="row-btns"><button type="button" class="btn ghost sm" data-act="tostep" data-step="5">Know your materials and services</button></div></div>' +
+    return '<div class="panel"><div class="p-head"><div><h2>Curate your home, room by room</h2><p class="lead">Each room may carry its own package. Prices shown are for your ' + BHK[b] + ', before GST.</p></div>' +
+      '<div class="row-btns"><button type="button" class="btn ghost sm" data-act="tostep" data-step="5">Explore materials and craftsmanship</button></div></div>' +
       '<div class="stack">' +
       '<div><h3 class="gt">Included in every package</h3><div class="incl">' + incl + '</div><p class="hint mt tc-note">* Terms and conditions apply.</p></div>' +
       '<div class="rp-all"><span class="lbl">Set every room to</span><div class="seg">' + TK.map(t => '<button type="button" class="opt" data-act="alltier" data-v="' + t + '" aria-pressed="' + (u === t) + '">' + TIERS[t].name + '</button>').join('') + '</div></div>' +
       '<div class="rp">' + rows + '</div>' +
-      '<div><h3 class="gt">Additionally, what you want</h3><div class="tiles">' + tiles + '</div><p class="hint mt">Each one is priced in the package you chose for that room.</p><p class="hint tc-note">* Terms and conditions apply.</p></div>' +
+      '<div><h3 class="gt">Optional enhancements</h3><div class="tiles">' + tiles + '</div><p class="hint mt">Each one is priced in the package you chose for that room.</p><p class="hint tc-note">* Terms and conditions apply.</p></div>' +
       '</div>' + navRow(2) + '</div>';
   }
 
@@ -373,7 +373,7 @@
       '<button type="button" class="btn sm' + (sel ? '' : ' ghost') + '" data-act="pick" data-v="' + id + '" aria-pressed="' + sel + '">' + (sel ? 'Selected' : 'Choose this look') + '</button></div></div></div>';
   }
   function stepBoard(c) {
-    return '<div class="panel"><div class="p-head"><div><h2>Pick a mood board</h2><p class="lead">Every mood board works with every package. Pick the look you like. Colours and finishes follow the package you chose for each room.</p></div></div>' +
+    return '<div class="panel"><div class="p-head"><div><h2>Select your design aesthetic</h2><p class="lead">Every aesthetic pairs beautifully with every package. Choose the one that speaks to you; colours and finishes are tailored to the package selected for each room.</p></div></div>' +
       '<div class="mb-grid">' + Object.keys(BOARDS).map(id => boardCard(id, c)).join('') + '</div>' + navRow(3) + '</div>';
   }
   function scheduleHTML(c) {
@@ -437,7 +437,7 @@
       }).join('') + '</details>').join('');
     return '<div class="panel quote' + (CFG.showRates ? '' : ' no-rates') + '">' +
       '<h3 class="sec q-cards-h">Choose your package</h3>' + pkgCardsHTML(c) +
-      '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your estimate</h2><p class="lead">Complete home interiors · ' + esc(pkgLabel(c)) + '</p></div></div>' +
+      '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your personalised estimate</h2><p class="lead">Complete home interiors · ' + esc(pkgLabel(c)) + '</p></div></div>' +
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
       '<div><p class="gt">Your home</p><p class="strong">' + BHK[c.bhk] + ' · ' + fmtNum(q.area) + ' sq ft</p><p>' + 'Ranchi · ' + esc(c.propType) + '</p>' + (c.firstHome || c.distance ? '<p>' + esc([c.firstHome ? 'First home' : '', distText(c)].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
@@ -447,7 +447,7 @@
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
       '<div><span>Subtotal</span><b>' + fmtINR(q.subtotal) + '</b></div><div><span>GST ' + SET.gst + '%</span><b>' + fmtINR(q.gst) + '</b></div><div><span>Ready in</span><b>' + T.days + ' days</b></div></div>' +
       '<p class="hint mt">This estimate uses standard sizes for a ' + BHK[c.bhk] + '. Your final quote follows a free site visit and measurement.</p>' +
-      '<p class="hint"><a class="link" href="#" data-act="tostep" data-step="2">Change the package room by room</a></p>' +
+      '<p class="hint"><a class="link" href="#" data-act="tostep" data-step="2">Refine your packages room by room</a></p>' +
       leadHTML(c) +
       '<div class="q-vis"><div class="q-vis-mb"><h3 class="sec">Your look: ' + esc(B.name) + '</h3><a class="q-mb" href="#board-' + c.board + '">' + collageHTML(c.board) + '</a></div>' +
       '<div class="q-vis-pkg"><h3 class="sec">Your package' + (u ? ': ' + TIERS[u].name : '') + '</h3><div class="q-pkg">' +
@@ -467,7 +467,7 @@
       '</dl></div>' +
       (c.floorPlan ? '<h3 class="sec">Your floor plan</h3><div class="fp big"><img src="' + c.floorPlan + '" alt="Your floor plan"></div>' : '') +
       '<div class="q-3d"><div><p class="gt">Free</p><h3>See your room in 3D</h3><p>Describe the room in your own words and our designers make a 3D design of it for your home.</p></div><a class="btn" href="#request">Request a 3D design</a></div>' +
-      '<div class="navrow"><button type="button" class="btn ghost" data-act="go" data-step="3">Back</button><button type="button" class="btn ghost" data-act="tostep" data-step="5">Next: know your materials and services</button></div>' +
+      '<div class="navrow"><button type="button" class="btn ghost" data-act="go" data-step="3">Back</button><button type="button" class="btn ghost" data-act="tostep" data-step="5">Next: materials and craftsmanship</button></div>' +
       '</div>';
   }
   const distText = c => c.distKm != null ? 'About ' + c.distKm + ' km from our office' : c.distance ? c.distance + ' of our office' : '';
@@ -531,12 +531,12 @@
       return '<tr><th scope="row">' + esc(name) + '</th>' + TK.map((t, i) => { const r = qs[i].rooms.find(x => x.key === key); return '<td' + sel(t) + '>' + (r ? fmtINR(r.sub) : '—') + '</td>'; }).join('') + '</tr>';
     };
     return '<div class="panel">' +
-      '<div class="p-head"><div><p class="gt">Packages, materials and services</p><h2>Know your materials and services</h2><p class="lead">Essential, Comfort and Luxury side by side for your ' + BHK[c.bhk] + ' of ' + fmtNum(qs[0].area) + ' sq ft with the extras you picked. Prices include GST.</p></div></div>' +
+      '<div class="p-head"><div><p class="gt">The finer details</p><h2>Materials, finishes and services</h2><p class="lead">Essential, Comfort and Luxury side by side for your ' + BHK[c.bhk] + ' of ' + fmtNum(qs[0].area) + ' sq ft with the extras you picked. Prices include GST.</p></div></div>' +
       '<h3 class="sec">Package comparison at a glance</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       (CAT.unpriced || []).map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + (v[i] == null ? 'Not included' : v[i] ? esc(v[i]) : '–') + '</td>').join('') + '</tr>').join('') +
       '<tr><th scope="row">Ready in</th>' + TK.map(t => '<td' + sel(t) + '>' + TIERS[t].days + ' days</td>').join('') + '</tr>' +
       '</tbody></table></div>' +
-      '<p class="hint mt">You can also mix packages, for example Luxury in the living room and Comfort in the bedrooms. <a class="link" href="#" data-act="tostep" data-step="2">Choose room by room</a></p>' +
+      '<p class="hint mt">You can also mix packages, for example Luxury in the living room and Comfort in the bedrooms. <a class="link" href="#" data-act="tostep" data-step="2">Tailor each room</a></p>' +
       materialsMoreHTML(c, u) +
       sameRoomHTML() +
       '<h3 class="sec">Price room by room</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col">Room</th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
@@ -637,7 +637,7 @@
   function pageRequest() {
     const r = state.req;
     return '<div class="panel">' +
-      '<div class="p-head"><div><p class="gt">3D design request</p><h2>Describe your room. We design it in 3D.</h2><p class="lead">Tell us in your own words how you want the room to feel. Our designers turn it into a 3D design for your home and call you to walk you through it. It is free.</p></div></div>' +
+      '<div class="p-head"><div><p class="gt">3D design request</p><h2>Describe your vision. We bring it to life in 3D.</h2><p class="lead">Tell us in your own words how you want the room to feel. Our designers turn it into a 3D design for your home and call you to walk you through it. It is free.</p></div></div>' +
       '<form id="f-req" class="stack" novalidate>' +
       '<div class="field"><label for="r-prompt">How should the room look and feel?</label><textarea id="r-prompt" data-rq="prompt" rows="4" placeholder="For example: a calm master bedroom in warm wood and white, a full-height wardrobe, soft lighting and space for a study table">' + esc(r.prompt) + '</textarea><p class="err" id="re-prompt" hidden></p>' +
       '<div class="seg mt" aria-label="Ideas">' + CAT.promptIdeas.map(p => '<button type="button" class="opt sm" data-act="idea" data-v="' + esc(p) + '">+ ' + esc(p) + '</button>').join('') + '</div></div>' +
@@ -694,7 +694,7 @@
     const live = offersNow();
     const fromSheet = PRICES.status.offers > 0;
     return '<div class="panel">' +
-      '<div class="p-head"><div><p class="gt">Offers</p><h2>Discounted interiors this season</h2><p class="lead">Limited-time prices on our most popular work. Ask for any offer and a designer will call you.</p></div>' +
+      '<div class="p-head"><div><p class="gt">Offers</p><h2>This season’s exclusive offers</h2><p class="lead">Limited-time pricing on our most sought-after designs. Enquire about any offer and a designer will reach out personally.</p></div>' +
       (CFG.showSetup ? '<span class="badge' + (fromSheet ? ' ok' : '') + '">' + (fromSheet ? 'Offers from your price sheet' : PRICES.sheet ? 'Price sheet not read · built-in offers' : 'Built-in offers · connect the price sheet in studio/config.js') + '</span>' : '') + '</div>' +
       '<div class="offers">' + live.map(o => {
         const off = o.was > o.now ? Math.round((1 - o.now / o.was) * 100) : 0;
