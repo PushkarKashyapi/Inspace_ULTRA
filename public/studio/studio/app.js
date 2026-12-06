@@ -415,6 +415,7 @@
         return '<div class="row"><span class="num">' + (ri + 1) + '.' + (i + 1) + '</span><span class="item"><b>' + l.name + '</b><span class="spec">' + esc(l.spec) + '</span><span class="calc">' + qs + (CFG.showRates ? ' × ' + fmtINR(l.rate) : '') + '</span></span><span class="qty">' + qs + '</span><span class="rate">' + (CFG.showRates ? fmtINR(l.rate) : '') + '</span><span class="amt">' + fmtINR(l.amt) + '</span></div>';
       }).join('') + '</details>').join('');
     return '<div class="panel quote' + (CFG.showRates ? '' : ' no-rates') + '">' +
+      '<h3 class="sec q-cards-h">Choose your package</h3>' + pkgCardsHTML(c) +
       '<div class="q-top"><div class="q-brand"><span class="plate"><img class="qlogo" src="img/logo.png" alt="InspaceCraft"></span><div><h2>Your estimate</h2><p class="lead">Complete home interiors · ' + esc(pkgLabel(c)) + '</p></div></div>' +
       '<dl class="q-meta"><div><dt>Estimate no.</dt><dd>' + esc(state.quoteNo) + '</dd></div><div><dt>Date</dt><dd>' + fmtDate(today) + '</dd></div><div><dt>Valid till</dt><dd>' + fmtDate(valid) + '</dd></div></dl></div>' +
       '<div class="q-parties">' +
@@ -425,7 +426,7 @@
       '<div class="q-sum"><div class="gcell"><span>Estimated total</span><b>' + fmtINR(q.total) + '</b><small>About ' + fmtINR(q.total / q.area) + ' per sq ft</small></div>' +
       '<div><span>Subtotal</span><b>' + fmtINR(q.subtotal) + '</b></div><div><span>GST ' + SET.gst + '%</span><b>' + fmtINR(q.gst) + '</b></div><div><span>Ready in</span><b>' + T.days + ' days</b></div></div>' +
       '<p class="hint mt">This estimate uses standard sizes for a ' + BHK[c.bhk] + '. Your final quote follows a free site visit and measurement.</p>' +
-      '<div class="q-switch"><span>Every room in one package:</span>' + TK.map(t => '<button type="button" class="opt" data-act="qtier" data-v="' + t + '" aria-pressed="' + (u === t) + '">' + TIERS[t].name + ' · ' + fmtL(calc(c, t).total) + '</button>').join('') + '<button type="button" class="link" data-act="tostep" data-step="2">Change room by room</button></div>' +
+      '<p class="hint"><a class="link" href="#" data-act="tostep" data-step="2">Change the package room by room</a></p>' +
       leadHTML(c) +
       '<div class="q-vis"><div class="q-vis-mb"><h3 class="sec">Your look: ' + esc(B.name) + '</h3><a class="q-mb" href="#board-' + c.board + '">' + collageHTML(c.board) + '</a></div>' +
       '<div class="q-vis-pkg"><h3 class="sec">Your package' + (u ? ': ' + TIERS[u].name : '') + '</h3><div class="q-pkg">' +
@@ -490,6 +491,17 @@
   function refreshReset() { $$('.reset-slot').forEach(el => { el.innerHTML = resetHTML(); }); }
 
   /* ---------------- page: compare packages ---------------- */
+  /* the three package cards (price, photo, choose button), shown at the top of Your estimate */
+  function pkgCardsHTML(c) {
+    const qs = TK.map(t => calc(c, t)), u = uniformTier(c);
+    return '<div class="cmp-cards q-cards">' + TK.map((t, i) => {
+        const T = TIERS[t];
+        return '<article class="cmp-card' + (u === t ? ' is-sel' : '') + '"><div class="tname cmp-top"><h3>' + T.name + '</h3><span class="tag' + (t === 's' ? ' hot' : '') + '">' + T.tag + '</span></div><img src="img/compare/living-' + T.name.toLowerCase() + '.webp" alt="Living room in the ' + T.name + ' package" loading="lazy">' +
+          '<div class="cmp-body">' +
+          '<p class="price">' + fmtINR(qs[i].total) + '</p><p class="psub">About ' + fmtINR(qs[i].total / qs[i].area) + ' per sq ft</p>' +
+          '<button type="button" class="btn sm' + (u === t ? '' : ' ghost') + '" data-act="choosetier" data-v="' + t + '">' + (u === t ? 'Your package' : 'Choose ' + T.name + ' for every room') + '</button></div></article>';
+      }).join('') + '</div>';
+  }
   function stepKnow(c) {
     const qs = TK.map(t => calc(c, t)), u = uniformTier(c), sel = t => u === t ? ' class="sel"' : '';
     const roomKeys = qs[1].rooms.map(r => r.key);
@@ -499,13 +511,6 @@
     };
     return '<div class="panel">' +
       '<div class="p-head"><div><p class="gt">Packages, materials and services</p><h2>Know your materials and services</h2><p class="lead">Essential, Comfort and Luxury side by side for your ' + BHK[c.bhk] + ' of ' + fmtNum(qs[0].area) + ' sq ft with the extras you picked. Prices include GST.</p></div></div>' +
-      '<div class="cmp-cards">' + TK.map((t, i) => {
-        const T = TIERS[t];
-        return '<article class="cmp-card' + (u === t ? ' is-sel' : '') + '"><div class="tname cmp-top"><h3>' + T.name + '</h3><span class="tag' + (t === 's' ? ' hot' : '') + '">' + T.tag + '</span></div><img src="img/compare/living-' + T.name.toLowerCase() + '.webp" alt="Living room in the ' + T.name + ' package" loading="lazy">' +
-          '<div class="cmp-body">' +
-          '<p class="price">' + fmtINR(qs[i].total) + '</p><p class="psub">About ' + fmtINR(qs[i].total / qs[i].area) + ' per sq ft</p>' +
-          '<button type="button" class="btn sm' + (u === t ? '' : ' ghost') + '" data-act="choosetier" data-v="' + t + '">' + (u === t ? 'Your package' : 'Choose ' + T.name + ' for every room') + '</button></div></article>';
-      }).join('') + '</div>' +
       '<h3 class="sec">Package comparison at a glance</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th scope="col"></th>' + TK.map(t => '<th scope="col"' + sel(t) + '>' + TIERS[t].name + '</th>').join('') + '</tr></thead><tbody>' +
       MATERIALS.map(([k, v]) => '<tr><th scope="row">' + k + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + v[i] + '</td>').join('') + '</tr>').join('') +
       (CAT.tierNotes || []).map(([k, v]) => '<tr><th scope="row">' + esc(k) + '</th>' + TK.map((t, i) => '<td' + sel(t) + '>' + (v[i] ? esc(v[i]) : '-') + '</td>').join('') + '</tr>').join('') +
