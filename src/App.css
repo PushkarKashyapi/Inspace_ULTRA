@@ -5508,3 +5508,21 @@ a.modify-btn:hover{color:#fff;background:#d7181f;transform:translateY(-3px)}
 .info-pop .info-line,.info-pop strong{display:block;color:#2a2420 !important;font-size:13px;font-weight:400}
 .info-pop strong{font-weight:700;font-size:14px}
 .info-pop small{display:block;color:#6b6259 !important;font-size:12px !important}
+
+/* Estimate page: no summary box, so the package cards sit right under the title */
+.estimate-section{min-height:0;padding-bottom:0}
+.estimate-section .estimate-sub{margin-bottom:0}
+.estimate-cards{margin-top:36px;margin-bottom:0}
+.estimate-actions{text-align:center;padding:0 6% 90px}
+.estimate-actions a.modify-btn{margin-top:36px}
+
+/* Package cards: header, photo and price row line up across all three cards */
+.cards-grid{grid-auto-rows:auto}
+.estimate-plan{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+.estimate-head{gap:16px}
+.plan-title{flex-wrap:wrap;row-gap:8px}
+.plan-title h3{white-space:nowrap}
+.price-area h2{white-space:nowrap}
+.price-area a{display:inline-block;margin-top:4px}
+@media(min-width:769px){.estimate-footer{align-items:flex-end}}
+.estimate-feature span{white-space:nowrap;display:flex;align-items:center}
