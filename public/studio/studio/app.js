@@ -161,9 +161,12 @@
   let staffCodes = [];
   const readStaffCodes = () => { staffCodes = ((window.IC_CONFIG || {}).staffCodes || CFG.staffCodes || []).map(x => String(x).trim().toUpperCase()).filter(Boolean); };
   readStaffCodes();
-  /* a client stays signed in on this device; an employee code is asked again every time the studio is opened (kept only for this tab) */
+  /* the employee code is asked every time the studio is opened: it is kept only through a reload of the same tab,
+     never when the site is closed and opened again, opened from a link, or a closed tab is brought back */
+  const isReload = () => { try { const n = performance.getEntriesByType('navigation')[0]; return !!n && n.type === 'reload'; } catch (e) { return false; } };
   function loadAuth() {
     try {
+      if (!isReload()) { sessionStorage.removeItem(AUTH_KEY); localStorage.removeItem(AUTH_KEY); return; }
       const st = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
       if (st && st.mode === 'staff' && staffCodes.indexOf(st.code) >= 0) { state.auth = st; return; }
       localStorage.removeItem(AUTH_KEY); /* old client sign-ins no longer open the studio */
