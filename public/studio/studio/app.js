@@ -593,7 +593,7 @@
     return '<div class="panel gate">' +
       '<div class="p-head"><div><p class="gt">InspaceCraft Design Studio</p><h2>Employee sign in</h2><p class="lead">Enter your employee code to open the studio.</p></div></div>' +
       '<form id="f-gate-staff" class="stack gate-form" novalidate><div class="fgrid">' +
-      '<div class="field"><label for="g-code">Employee code</label><input id="g-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="For example IC101"><p class="err" id="ge-code" hidden></p></div>' +
+      '<div class="field"><label for="g-code">Employee code</label><input id="g-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your employee code"><p class="err" id="ge-code" hidden></p></div>' +
       '</div><div class="lead-act"><button type="submit" class="btn">Sign in</button></div><p class="hint">For InspaceCraft team only. Ask your manager for a code.</p></form>' +
       '</div>';
   }
